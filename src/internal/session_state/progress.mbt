@@ -91,3 +91,11 @@ pub fn SessionProgress::is_dirty(
 ) -> Bool {
   self.state_of(session_id).dirty
 }
+
+///|
+pub fn SessionProgress::remove(
+  self : SessionProgress,
+  session_id : String,
+) -> Unit {
+  self.states.remove(session_id)
+}

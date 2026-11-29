@@ -128,6 +128,16 @@ pub fn WakeupRuntime::set_active_session(
 }
 
 ///|
+pub fn WakeupRuntime::clear_if_active(
+  self : WakeupRuntime,
+  session_id : String,
+) -> Unit {
+  if self.active_session == Some(session_id) {
+    self.set_active_session(None)
+  }
+}
+
+///|
 fn WakeupRuntime::pending_stale(
   self : WakeupRuntime,
   entry : WakeupPending,

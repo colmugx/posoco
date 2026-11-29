@@ -14,6 +14,8 @@ pub async fn checkpoint_all(Array[&@port.SessionPort], String, Int32, Array[@ker
 
 pub fn contextualize_session_error(@error.SessionError, String, String) -> @error.AgentError
 
+pub async fn delete_all(Array[&@port.SessionPort], String, String) -> Unit raise @error.AgentError
+
 pub async fn fork_all(Array[&@port.SessionPort], String, String, Int32, Array[@kernel.Message], Map[String, @json.Json], String) -> Unit raise @error.AgentError
 
 pub async fn save_all(Array[&@port.SessionPort], String, Array[@kernel.Message], Map[String, @json.Json], String) -> Unit raise @error.AgentError
@@ -37,6 +39,7 @@ pub struct SessionOutput {
   // private fields
 }
 pub fn SessionOutput::SessionOutput() -> Self
+pub fn SessionOutput::discard_session(Self, String) -> Unit
 pub async fn SessionOutput::execute_new_thread(Self, String, async (NewThreadOutput) -> Unit raise @error.AgentError) -> Unit raise @error.AgentError
 pub async fn SessionOutput::recover_body(Self, String, async (@types.Session) -> Unit raise @error.AgentError) -> Unit raise @error.AgentError
 pub async fn SessionOutput::recover_new_threads(Self, async (NewThreadOutput) -> Unit raise @error.AgentError) -> Unit raise @error.AgentError

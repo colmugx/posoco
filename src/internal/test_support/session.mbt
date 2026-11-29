@@ -30,6 +30,7 @@ pub(all) enum SessionOp {
     fork~ : @port.SessionFork,
     result~ : Result[Unit, @error.SessionError],
   )
+  OpDelete(id~ : String, result~ : Result[Unit, @error.SessionError])
 }
 
 ///|
@@ -44,6 +45,7 @@ pub(all) struct RecordingSessionPort {
   mut load_failures : Map[String, @error.SessionError]
   mut save_failures : Array[String]
   mut ops : Array[SessionOp]
+  mut search_enabled : Bool
 }
 
 ///|
@@ -53,7 +55,13 @@ pub fn RecordingSessionPort::RecordingSessionPort() -> RecordingSessionPort {
     load_failures: Map::from_array([]),
     save_failures: [],
     ops: [],
+    search_enabled: false,
   }
+}
+
+///|
+pub fn RecordingSessionPort::enable_search(self : RecordingSessionPort) -> Unit {
+  self.search_enabled = true
 }
 
 ///|
@@ -157,6 +165,7 @@ pub fn RecordingSessionPort::ops(
           },
           result~,
         )
+      OpDelete(id~, result~) => OpDelete(id~, result~)
     }
   })
 }
@@ -210,6 +219,11 @@ pub extend RecordingSessionPort with @port.SessionPort::{
   checkpoint,
   truncate,
   fork,
+  delete,
+  list,
+  supports_search,
+  search,
+  read_range,
 }
 
 ///|
@@ -372,4 +386,165 @@ pub impl @port.SessionPort for RecordingSessionPort with fn checkpoint(
     }
   }
   self.record(OpCheckpoint(id~, checkpoint=checkpoint_copy, result~), result)
+}
+
+///|
+pub impl @port.SessionPort for RecordingSessionPort with fn delete(
+  self,
+  id : String,
+) -> Unit raise @error.SessionError {
+  let result : Result[Unit, @error.SessionError] = match self.guard_save(id) {
+    Some(e) => Err(e)
+    None => {
+      self.store.remove(id)
+      Ok(())
+    }
+  }
+  self.record(OpDelete(id~, result~), result)
+}
+
+///|
+pub impl @port.SessionPort for RecordingSessionPort with fn list(
+  self,
+  limit? : Int32,
+) -> Array[@port.SessionItem] raise @error.SessionError {
+  match self.load_failures.get("*list*") {
+    Some(e) => raise e
+    None => ()
+  }
+  let ids = self.store.keys().to_array()
+  ids.sort()
+  let max_items = match limit {
+    Some(n) => if n < 0 { 0 } else { n }
+    None => ids.length()
+  }
+  let out : Array[@port.SessionItem] = []
+  for id in ids {
+    if out.length() >= max_items {
+      break
+    }
+    match self.store.get(id) {
+      Some(session) =>
+        out.push({
+          id,
+          metadata: @message_snapshot.snapshot_metadata(session.metadata),
+        })
+      None => ()
+    }
+  }
+  out
+}
+
+///|
+pub impl @port.SessionPort for RecordingSessionPort with fn supports_search(
+  self,
+) -> Bool {
+  self.search_enabled
+}
+
+///|
+fn message_search_haystack(message : @kernel.Message) -> String {
+  let parts : Array[String] = []
+  match message {
+    SystemMessage(content~) | UserMessage(content~) =>
+      for item in content {
+        match item {
+          Text(t) => parts.push(t)
+          Image(..) => ()
+        }
+      }
+    AssistantMessage(content~, ..) =>
+      for item in content {
+        match item {
+          Text(t) => parts.push(t)
+          Image(..) => ()
+        }
+      }
+    ToolMessage(outcome~, ..) =>
+      match outcome {
+        Success(content~, ..)
+        | SuccessWithAttachments(content~, ..)
+        | ToolReportedError(content~, ..) => parts.push(content)
+        RuntimeFailure(message~, ..) => parts.push(message)
+        NotExecuted(..) => ()
+      }
+  }
+  parts.join("\n")
+}
+
+///|
+pub impl @port.SessionPort for RecordingSessionPort with fn search(
+  self,
+  query~ : String,
+  exclude_session_id? : String,
+  top_k? : Int32,
+) -> Array[@port.SessionSearchHit] raise @error.SessionError {
+  if !self.search_enabled {
+    raise Unsupported("search is not enabled on RecordingSessionPort")
+  }
+  match self.load_failures.get("*search*") {
+    Some(e) => raise e
+    None => ()
+  }
+  let needle = query.to_lower()
+  let max_hits = match top_k {
+    Some(n) => if n < 0 { 0 } else { n }
+    None => 20
+  }
+  let ids = self.store.keys().to_array()
+  ids.sort()
+  let hits : Array[@port.SessionSearchHit] = []
+  for sid in ids {
+    match exclude_session_id {
+      Some(excluded) if sid == excluded => continue
+      _ => ()
+    }
+    match self.store.get(sid) {
+      Some(session) =>
+        for i in 0..<session.messages.length() {
+          if hits.length() >= max_hits {
+            return hits
+          }
+          let hay = message_search_haystack(session.messages[i])
+          if hay.to_lower().contains(needle) {
+            hits.push({ session_id: sid, message_index: i, snippet: hay, })
+          }
+        }
+      None => ()
+    }
+  }
+  hits
+}
+
+///|
+pub impl @port.SessionPort for RecordingSessionPort with fn read_range(
+  self,
+  id : String,
+  from_index : Int32,
+  limit : Int32,
+) -> @port.SessionSlice raise @error.SessionError {
+  match self.load_failures.get(id) {
+    Some(e) => raise e
+    None => ()
+  }
+  let session = match self.store.get(id) {
+    Some(s) => s
+    None => return { total_messages: 0, from_index: 0, messages: [], }
+  }
+  let total = session.messages.length()
+  let start = if from_index < 0 {
+    0
+  } else if from_index > total {
+    total
+  } else {
+    from_index
+  }
+  let clamped_limit = if limit < 0 { 0 } else { limit }
+  let remaining = total - start
+  let count = if clamped_limit > remaining { remaining } else { clamped_limit }
+  let messages : Array[@kernel.Message] = []
+  for i in start..<(start + count) {
+    messages.push(@message_snapshot.snapshot_message(session.messages[i]))
+  }
+  { total_messages: total, from_index: start, messages, }
 }

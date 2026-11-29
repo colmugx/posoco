@@ -121,6 +121,7 @@ pub(all) suberror SessionError {
   Load(String)
   Save(String)
   Conflict(String)
+  Unsupported(String)
 }
 pub fn SessionError::output(Self, &Logger) -> Unit
 pub fn SessionError::to_repr(Self) -> @debug.Repr

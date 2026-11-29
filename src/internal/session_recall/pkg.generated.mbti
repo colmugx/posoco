@@ -1,0 +1,28 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "colmugx/posoco/internal/session_recall"
+
+import {
+  "colmugx/posoco/error",
+  "colmugx/posoco/kernel",
+  "colmugx/posoco/port",
+  "colmugx/posoco/types",
+}
+
+// Values
+
+// Errors
+
+// Types and methods
+pub struct SessionToolProvider {
+  store : &@port.SessionPort
+  read_hydrated : (String) -> @types.Session?
+  on_failure : (String) -> Unit
+}
+pub fn SessionToolProvider::SessionToolProvider(store~ : &@port.SessionPort, read_hydrated~ : (String) -> @types.Session?, on_failure~ : (String) -> Unit) -> Self
+pub async fn SessionToolProvider::execute(Self, @port.ToolCallContext) -> @kernel.ToolOutcome raise @error.RuntimeError
+pub fn SessionToolProvider::list_tools(Self) -> Array[@kernel.ToolDef]
+pub impl @port.ToolProvider for SessionToolProvider
+
+// Type aliases
+
+// Traits

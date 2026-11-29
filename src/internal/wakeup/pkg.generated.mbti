@@ -22,6 +22,7 @@ pub fn WakeupRuntime::WakeupRuntime(events~ : @event_runtime.EventRuntime) -> Se
 pub fn WakeupRuntime::activate(Self) -> Unit raise @error.AgentError
 pub fn WakeupRuntime::begin_shutdown(Self) -> Unit
 pub fn WakeupRuntime::capability(Self, String) -> @port.WakeupPort
+pub fn WakeupRuntime::clear_if_active(Self, String) -> Unit
 pub fn WakeupRuntime::confirm_step(Self, WakeupStep, @types.EventScope, String) -> Unit
 pub fn WakeupRuntime::drop_pending(Self) -> Unit
 pub fn WakeupRuntime::has_step_wakeup(Self, String) -> Bool

@@ -41,7 +41,9 @@ pub fn Agent::commands(Self) -> Array[&@port.CommandPort]
 pub async fn Agent::compact_session(Self, String) -> @types.CompactOutcome raise @error.AgentError
 pub async fn Agent::context_state(Self, String) -> @types.ContextState?
 pub fn Agent::control(Self) -> AgentControl
+pub async fn Agent::delete_session(Self, String) -> Unit raise @error.AgentError
 pub async fn Agent::fork_session(Self, String, new_session_id? : String, at_message_index? : Int32, metadata? : Map[String, @json.Json]) -> @types.ForkOutcome raise @error.AgentError
+pub async fn Agent::list_sessions(Self, limit? : Int32) -> Array[@port.SessionItem] raise @error.AgentError
 pub async fn Agent::resume_turn(Self, String, continuation? : String) -> @types.TurnResult raise @error.AgentError
 pub async fn Agent::rewind_session(Self, String, Int32) -> @types.RewindOutcome raise @error.AgentError
 pub async fn[X] Agent::run_scoped(Self, async (Self) -> X) -> X
@@ -247,6 +249,12 @@ pub using @error {type SessionError}
 pub using @port {type SessionFork}
 
 pub using @kernel {type SessionId}
+
+pub using @port {type SessionItem}
+
+pub using @port {type SessionSearchHit}
+
+pub using @port {type SessionSlice}
 
 pub using @types {type StreamAccumulator}
 

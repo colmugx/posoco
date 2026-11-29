@@ -128,3 +128,12 @@ pub async fn SessionOutput::recover_new_threads(
     self.execute_new_thread(child_id, save)
   }
 }
+
+///|
+pub fn SessionOutput::discard_session(
+  self : SessionOutput,
+  session_id : String,
+) -> Unit {
+  self.body_recovery.remove(session_id)
+  self.pending_new_thread.remove(session_id)
+}

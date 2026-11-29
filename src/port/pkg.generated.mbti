@@ -338,6 +338,35 @@ pub fn SessionFork::equal(Self, Self) -> Bool
 pub fn SessionFork::not_equal(Self, Self) -> Bool
 pub fn SessionFork::to_repr(Self) -> @debug.Repr
 
+#derive(Eq, @debug.Debug)
+pub(all) struct SessionItem {
+  id : String
+  metadata : Map[String, @json.Json]
+}
+pub fn SessionItem::equal(Self, Self) -> Bool
+pub fn SessionItem::not_equal(Self, Self) -> Bool
+pub fn SessionItem::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SessionSearchHit {
+  session_id : String
+  message_index : Int32
+  snippet : String
+}
+pub fn SessionSearchHit::equal(Self, Self) -> Bool
+pub fn SessionSearchHit::not_equal(Self, Self) -> Bool
+pub fn SessionSearchHit::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
+pub(all) struct SessionSlice {
+  total_messages : Int32
+  from_index : Int32
+  messages : Array[@kernel.Message]
+}
+pub fn SessionSlice::equal(Self, Self) -> Bool
+pub fn SessionSlice::not_equal(Self, Self) -> Bool
+pub fn SessionSlice::to_repr(Self) -> @debug.Repr
+
 pub struct TaskHandle {
   // private fields
 }
@@ -1147,6 +1176,11 @@ pub(open) trait SessionPort {
   async fn checkpoint(Self, String, SessionCheckpoint) -> Unit raise @error.SessionError = _
   async fn truncate(Self, String, Int32) -> Unit raise @error.SessionError = _
   async fn fork(Self, String, SessionFork) -> Unit raise @error.SessionError = _
+  async fn delete(Self, String) -> Unit raise @error.SessionError = _
+  async fn list(Self, limit? : Int32) -> Array[SessionItem] raise @error.SessionError = _
+  fn supports_search(Self) -> Bool = _
+  async fn search(Self, query~ : String, exclude_session_id? : String, top_k? : Int32) -> Array[SessionSearchHit] raise @error.SessionError = _
+  async fn read_range(Self, String, Int32, Int32) -> SessionSlice raise @error.SessionError = _
 }
 
 pub(open) trait SystemPromptContributor {

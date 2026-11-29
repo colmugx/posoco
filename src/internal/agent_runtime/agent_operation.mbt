@@ -7,6 +7,7 @@ priv enum OperationOrigin {
   Compact
   Fork
   Rewind
+  Delete
   Wakeup
 }
 
@@ -18,6 +19,7 @@ fn OperationOrigin::label(self : OperationOrigin) -> String {
     Compact => "compact"
     Fork => "fork"
     Rewind => "rewind"
+    Delete => "delete"
     Wakeup => "wakeup"
   }
 }
@@ -109,10 +111,13 @@ async fn[X] AgentRuntime::execute_operation(
         let result = match startup {
           Ok(_) => {
             self.retire_pending_versions()
-            let body_drained : Result[Unit, @error.AgentError] = Ok(
-              self.drain_body_recovery_outputs(admission.session_id),
-            ) catch {
-              error => Err(error)
+            let body_drained : Result[Unit, @error.AgentError] = match
+              admission.origin {
+              Delete => Ok(())
+              _ =>
+                Ok(self.drain_body_recovery_outputs(admission.session_id)) catch {
+                  error => Err(error)
+                }
             }
             let drained : Result[Unit, @error.AgentError] = match body_drained {
               Ok(_) =>
@@ -141,6 +146,7 @@ async fn[X] AgentRuntime::execute_operation(
                   Compact => "compact cancelled"
                   Fork => "fork cancelled"
                   Rewind => "rewind cancelled"
+                  Delete => "delete cancelled"
                   _ => "operation execution cancelled"
                 },
               ),
@@ -202,6 +208,7 @@ async fn[X] AgentRuntime::execute_operation(
               Compact => "compact cancelled"
               Fork => "fork cancelled"
               Rewind => "rewind cancelled"
+              Delete => "delete cancelled"
               _ => "operation execution cancelled"
             },
           )
@@ -309,6 +316,7 @@ fn AgentRuntime::admit_operation(
         Compact => "agent_compact_session_\{identity.seq}"
         Fork => "agent_fork_session_\{identity.seq}"
         Rewind => "agent_rewind_session_\{identity.seq}"
+        Delete => "agent_delete_session_\{identity.seq}"
         Wakeup => "agent_wakeup_\{identity.seq}"
       }
   }

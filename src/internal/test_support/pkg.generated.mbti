@@ -132,19 +132,26 @@ pub(all) struct RecordingSessionPort {
   mut load_failures : Map[String, @error.SessionError]
   mut save_failures : Array[String]
   mut ops : Array[SessionOp]
+  mut search_enabled : Bool
 }
 pub fn RecordingSessionPort::RecordingSessionPort() -> Self
 pub async fn RecordingSessionPort::append_messages(Self, String, Int32, ArrayView[@kernel.Message]) -> Unit raise @error.SessionError
 pub async fn RecordingSessionPort::checkpoint(Self, String, @port.SessionCheckpoint) -> Unit raise @error.SessionError
+pub async fn RecordingSessionPort::delete(Self, String) -> Unit raise @error.SessionError
+pub fn RecordingSessionPort::enable_search(Self) -> Unit
 pub fn RecordingSessionPort::fail_load(Self, String, @error.SessionError) -> Unit
 pub fn RecordingSessionPort::fail_save(Self, String) -> Unit
 pub async fn RecordingSessionPort::fork(Self, String, @port.SessionFork) -> Unit raise @error.SessionError
 pub fn RecordingSessionPort::heal_save(Self, String) -> Unit
+pub async fn RecordingSessionPort::list(Self, limit? : Int32) -> Array[@port.SessionItem] raise @error.SessionError
 pub async fn RecordingSessionPort::load(Self, String) -> @types.Session raise @error.SessionError
 pub fn RecordingSessionPort::ops(Self) -> Array[SessionOp]
+pub async fn RecordingSessionPort::read_range(Self, String, Int32, Int32) -> @port.SessionSlice raise @error.SessionError
 pub async fn RecordingSessionPort::save(Self, String, @types.Session) -> Unit raise @error.SessionError
 pub fn RecordingSessionPort::save_snapshots(Self) -> Array[(String, Map[String, @json.Json])]
+pub async fn RecordingSessionPort::search(Self, query~ : String, exclude_session_id? : String, top_k? : Int32) -> Array[@port.SessionSearchHit] raise @error.SessionError
 pub fn RecordingSessionPort::seed(Self, String, @types.Session) -> Unit
+pub fn RecordingSessionPort::supports_search(Self) -> Bool
 pub async fn RecordingSessionPort::truncate(Self, String, Int32) -> Unit raise @error.SessionError
 pub impl @port.SessionPort for RecordingSessionPort
 
@@ -287,6 +294,7 @@ pub(all) enum SessionOp {
   OpCheckpoint(id~ : String, checkpoint~ : @port.SessionCheckpoint, result~ : Result[Unit, @error.SessionError])
   OpTruncate(id~ : String, from_index~ : Int32, result~ : Result[Unit, @error.SessionError])
   OpFork(id~ : String, fork~ : @port.SessionFork, result~ : Result[Unit, @error.SessionError])
+  OpDelete(id~ : String, result~ : Result[Unit, @error.SessionError])
 }
 pub fn SessionOp::to_repr(Self) -> @debug.Repr
 

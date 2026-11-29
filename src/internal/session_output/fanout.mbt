@@ -21,6 +21,10 @@ pub fn contextualize_session_error(
         Conflict(
           "session_id='\{@diagnostic.safe_error_label(session_id)}', operation='\{operation}', category='SessionError::Conflict', cause='\{cause}'",
         )
+      Unsupported(_) =>
+        Unsupported(
+          "session_id='\{@diagnostic.safe_error_label(session_id)}', operation='\{operation}', category='SessionError::Unsupported', cause='\{cause}'",
+        )
     },
   )
 }
@@ -161,6 +165,28 @@ pub async fn truncate_all(
           error => Err(error)
         }
       }
+    }),
+  ) catch {
+    error => raise save_error_context(error, session_id, operation)
+  }
+  for result in results {
+    match result {
+      Ok(_) => ()
+      Err(error) =>
+        raise contextualize_session_error(error, session_id, operation)
+    }
+  }
+}
+
+///|
+pub async fn delete_all(
+  stores : Array[&@port.SessionPort],
+  session_id : String,
+  operation : String,
+) -> Unit raise @error.AgentError {
+  let results : Array[Result[Unit, @error.SessionError]] = @async.all(
+    stores.map(fn(store) {
+      () => Ok(store.delete(session_id)) catch { error => Err(error) }
     }),
   ) catch {
     error => raise save_error_context(error, session_id, operation)

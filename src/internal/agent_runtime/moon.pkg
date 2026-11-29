@@ -20,6 +20,7 @@ import {
   "colmugx/posoco/internal/runtime_bridge" @bridge,
   "colmugx/posoco/internal/session_checkpoint",
   "colmugx/posoco/internal/session_output",
+  "colmugx/posoco/internal/session_recall",
   "colmugx/posoco/internal/session_state",
   "colmugx/posoco/internal/task_runtime" @task,
   "colmugx/posoco/internal/tool_directory" @directory,

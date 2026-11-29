@@ -159,6 +159,7 @@ pub(all) suberror SessionError {
   Load(String)
   Save(String)
   Conflict(String)
+  Unsupported(String)
 }
 
 ///|
@@ -173,6 +174,7 @@ pub impl Show for SessionError with fn to_string(self : SessionError) -> String 
     Load(msg) => "SessionError::Load(\{msg})"
     Save(msg) => "SessionError::Save(\{msg})"
     Conflict(msg) => "SessionError::Conflict(\{msg})"
+    Unsupported(msg) => "SessionError::Unsupported(\{msg})"
   }
 }
 

@@ -282,6 +282,59 @@ fn CoreVersionStore::remove_source_snapshot(
 }
 
 ///|
+fn CoreVersionStore::detach_dependents_and_remove(
+  self : CoreVersionStore,
+  sid : String,
+) -> Unit {
+  if self.sessions.contains(sid) {
+    let remapped : Map[Int32, Int32] = Map::from_array([])
+    for child_sid, lineage in self.sessions {
+      if child_sid == sid || lineage.versions.is_empty() {
+        continue
+      }
+      match lineage.versions[0].source {
+        Some(src) if src.sid == sid && src.version >= 0 => {
+          let snap_ver : Int32? = match remapped.get(src.version) {
+            Some(existing) => Some(existing)
+            None => {
+              let mat : Result[@types.Session, CoreVersionError] = Ok(
+                self.materialize(sid, src.version),
+              ) catch {
+                _ => Err(UnknownSession(sid~))
+              }
+              match mat {
+                Ok(session) => {
+                  let allocated = self.record_source_snapshot(
+                    sid,
+                    session.messages,
+                    session.metadata,
+                  )
+                  remapped[src.version] = allocated
+                  Some(allocated)
+                }
+                Err(_) => None
+              }
+            }
+          }
+          match snap_ver {
+            Some(neg_ver) => {
+              let detached : CoreSource = { ..src, version: neg_ver, }
+              for i in 0..<lineage.versions.length() {
+                let v = lineage.versions[i]
+                lineage.versions[i] = { ..v, source: Some(detached), }
+              }
+            }
+            None => ()
+          }
+        }
+        _ => ()
+      }
+    }
+    self.sessions.remove(sid)
+  }
+}
+
+///|
 fn CoreVersionStore::validate_source(
   self : CoreVersionStore,
   source : CoreSource,

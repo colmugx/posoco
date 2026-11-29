@@ -176,6 +176,26 @@ pub async fn Agent::rewind_session(
 }
 
 ///|
+/// Permanently delete `session_id` across every configured `SessionPort` and
+/// evict its in-memory runtime state.
+pub async fn Agent::delete_session(
+  self : Agent,
+  session_id : String,
+) -> Unit raise @error.AgentError {
+  self.runtime.delete_session(session_id)
+}
+
+///|
+/// List persisted session headers from the primary configured `SessionPort`.
+/// Returns `[]` when running in ephemeral mode without a `SessionPort`.
+pub async fn Agent::list_sessions(
+  self : Agent,
+  limit? : Int32,
+) -> Array[@port.SessionItem] raise @error.AgentError {
+  self.runtime.list_sessions(limit?)
+}
+
+///|
 pub async fn Agent::context_state(
   self : Agent,
   session_id : String,

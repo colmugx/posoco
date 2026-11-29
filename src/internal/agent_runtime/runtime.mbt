@@ -132,6 +132,7 @@ fn validate_runtime_config(
 ///|
 fn compose_tool_catalog(
   agg : AggregatedPorts,
+  core_facts : @core_facts.CoreFacts,
 ) -> (@kernel_exec.ToolCatalogSnapshot, Array[ToolEntry]) raise @error.CompositionError {
   let entries = agg.tools.copy()
   if !agg.memory.is_empty() {
@@ -144,6 +145,38 @@ fn compose_tool_catalog(
     for definition in provider.list_tools() {
       entries.push(ToolEntry::bound(definition, "posoco.core", provider))
     }
+  }
+  let mut search_store : &@port.SessionPort? = None
+  for store in agg.sessions {
+    if store.supports_search() {
+      search_store = Some(store)
+      break
+    }
+  }
+  match search_store {
+    Some(store) => {
+      let provider : &@port.ToolProvider = @session_recall.SessionToolProvider(
+        store~,
+        read_hydrated=fn(sid) {
+          let read : Result[@types.Session, @core_facts.CoreReadError] = Ok(
+            core_facts.read_session(sid),
+          ) catch {
+            error => Err(error)
+          }
+          match read {
+            Ok(session) => Some(session)
+            Err(_) => None
+          }
+        },
+        on_failure=reason => {
+          emit_secondary_failure(agg.events, "session_recall", reason)
+        },
+      )
+      for definition in provider.list_tools() {
+        entries.push(ToolEntry::bound(definition, "posoco.core", provider))
+      }
+    }
+    None => ()
   }
   ignore(@directory.entry_routing(entries))
   (
@@ -238,7 +271,8 @@ pub fn AgentRuntime::compose(
 ) -> AgentRuntime raise @error.CompositionError {
   let agg = aggregate_extensions(exts, events~)
   validate_runtime_config(config)
-  let (catalog, entries) = compose_tool_catalog(agg)
+  let core_facts = @core_facts.CoreFacts::CoreFacts()
+  let (catalog, entries) = compose_tool_catalog(agg, core_facts)
   let launch_gate = @kernel_exec.ToolLaunchGate::ToolLaunchGate()
   let tool_revocations = @puppetry.ToolRevocationFacts::ToolRevocationFacts()
   let binding_versions : Ref[Map[String, Int32]] = Ref(Map::from_array([]))
@@ -294,7 +328,6 @@ pub fn AgentRuntime::compose(
   })
   control.install_message_events(agg.events)
   let progress = @session_state.SessionProgress::SessionProgress()
-  let core_facts = @core_facts.CoreFacts::CoreFacts()
   let checkpoint_subscriber = @session_checkpoint.SessionCheckpointSubscriber::SessionCheckpointSubscriber(
     agg.sessions,
     progress,

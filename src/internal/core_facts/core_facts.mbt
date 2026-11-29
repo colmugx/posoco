@@ -279,6 +279,24 @@ pub fn CoreFacts::has_session(self : CoreFacts, session_id : String) -> Bool {
 }
 
 ///|
+pub fn CoreFacts::evict_session(self : CoreFacts, session_id : String) -> Unit {
+  self.store.detach_dependents_and_remove(session_id)
+  self.state.remove(session_id)
+  self.metadata.remove(session_id)
+  self.last_commit.remove(session_id)
+  self.unreadable.remove(session_id)
+  let stale_runs : Array[String] = []
+  for run_id, capture in self.pending_source {
+    if capture.session_id == session_id {
+      stale_runs.push(run_id)
+    }
+  }
+  for run_id in stale_runs {
+    self.pending_source.remove(run_id)
+  }
+}
+
+///|
 fn CoreFacts::is_tracked(self : CoreFacts, session_id : String) -> Bool {
   match self.state.get(session_id) {
     Some(Tracking(..)) => true

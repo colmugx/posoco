@@ -101,6 +101,9 @@ pub using @port {
   type ProviderConfig,
   type SessionCheckpoint,
   type SessionFork,
+  type SessionItem,
+  type SessionSearchHit,
+  type SessionSlice,
   // Consumption direction: declared capability requirements and the curated
   // composed-capability view delivered at Lifecycle::on_compose.
   type Capability,
