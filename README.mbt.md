@@ -15,7 +15,7 @@ the core never dictates shape.
 ## Installation
 
 ```bash
-moon add colmugx/posoco@0.26.0
+moon add colmugx/posoco@0.27.0
 ```
 
 ## Ports

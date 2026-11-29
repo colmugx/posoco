@@ -14,7 +14,7 @@ command、prompt、memory、lifecycle——都通过开放的 port trait 注入�
 ## 安装
 
 ```bash
-moon add colmugx/posoco@0.26.0
+moon add colmugx/posoco@0.27.0
 ```
 
 ## Port
