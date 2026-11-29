@@ -13,8 +13,18 @@ repository = "https://github.com/colmugx/posoco"
 
 license = "Apache-2.0"
 
-keywords = [ "llm", "agent", "framework", "ports-and-adapters", "ai-runtime" ]
+keywords = [
+  "moonbit",
+  "llm",
+  "agent",
+  "agent-framework",
+  "agent-runtime",
+  "ai-agent",
+  "ports-and-adapters",
+  "hexagonal-architecture",
+  "tool-calling",
+]
 
-description = "LLM Agent framework with hexagonal (ports-and-adapters) architecture. Defines extension ports + Agent loop."
+description = "MoonBit LLM agent framework & runtime: agent loop, typed events, hexagonal ports-and-adapters extensions."
 
 source = "src"

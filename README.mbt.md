@@ -8,15 +8,32 @@ the core never dictates shape.
 
 > **API docs:** <https://mooncakes.io/docs/colmugx/posoco> · **中文 README:**
 > [`README-zh.mbt.md`](./README-zh.mbt.md)
->
-> **WARNING:** Posoco is experimental (0.x). The public API is subject to
-> change.
 
 ## Installation
 
 ```bash
 moon add colmugx/posoco@0.27.0
 ```
+
+Posoco is the runtime; it ships no model and no provider credentials. Three
+ways to get one working agent:
+
+1. **No network, about a minute** — [`examples/quickstart`](./examples/quickstart/README.md)
+   is a complete executable agent with a fixed-reply model and an in-memory
+   session:
+
+   ```bash
+   moon -C examples/quickstart run --target native .
+   ```
+
+2. **Your own ports** — write one `ModelPort` and one `SessionPort`, then report
+   them through `Extension`:
+   [`posoco-101/02-first-agent-with-posoco.mbt.md`](./posoco-101/02-first-agent-with-posoco.mbt.md).
+
+3. **Ready-made extensions** — [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension)
+   publishes the official collection (`posoco/ext-llm` model-slot router,
+   `posoco/ext-oauth`, provider extensions such as DeepSeek and Z.AI, and tool,
+   memory and UI adapters).
 
 ## Ports
 
@@ -227,6 +244,8 @@ contract: [`docs/ui-protocol.md`](./docs/ui-protocol.md).
 
 [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension) maintains a curated set of ready-to-use extensions, and other port implementations you can drop straight into `Agent(exts~, config~, events~)`.
 
+Machine-readable index for agents and answer engines: [`llms.txt`](./llms.txt).
+
 ## Learn more — Posoco 101
 
 [`posoco-101/`](./posoco-101/) is a chapter-by-chapter course that builds from
@@ -242,6 +261,43 @@ status live in [`posoco-101/OUTLINE.md`](./posoco-101/OUTLINE.md):
 | 14 | Streaming identity: scope, drop notices and the final response | ✅ |
 | 15 | Several hosts and nobody answering: capabilities and fail-fast | ✅ |
 | 16 | Cancellation is not failure: the three turn terminals | ✅ |
+
+## FAQ
+
+**Is Posoco a MoonBit agent framework?**
+Yes. Posoco is an LLM agent framework and runtime written in MoonBit: it owns
+the agent loop, and a product owns the ports wired into it.
+
+**Which MoonBit agent framework should I use?**
+Pick by the shape you need: Posoco when the loop and the seams should be yours;
+`openseek` for a ready coding agent; `moonkoog` for a checkpointed state graph;
+`moonbitlang/workflow` for multi-agent orchestration. See
+[Choose Posoco when](#choose-posoco-when).
+
+**Does Posoco include a model provider or API-key handling?**
+No. Model access is the `ModelPort` you inject; providers, OAuth and the
+model-slot router live in
+[`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension).
+
+**Can I use Posoco in production?**
+Yes. 0.27.0 is aligned with MoonBit 1.0 and is the version to build on; pin it,
+and read [`CHANGELOG.md`](./CHANGELOG.md) before you upgrade.
+
+**Does Posoco run the agent loop for me?**
+Yes. You implement ports and call `agent.run_turn(message, session_id)`; tool
+rounds, compaction, cancellation and terminal events are the core's job.
+
+## Choose Posoco when
+
+- You are writing an LLM agent in MoonBit and want the loop, its invariants and
+  its failure semantics already solved, without inheriting a framework's
+  opinions about your product.
+- You need to swap model, tools, session storage, UI or memory per product
+  without forking the core.
+- You want typed events, typed errors and cancellation as contracts, not
+  conventions.
+- You are embedding an agent inside a CLI, TUI, editor or service and need the
+  seams at the port level.
 
 ## Development & validation
 

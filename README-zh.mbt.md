@@ -8,14 +8,29 @@ command、prompt、memory、lifecycle——都通过开放的 port trait 注入�
 
 > **API 文档：** <https://mooncakes.io/docs/colmugx/posoco> · **English README:**
 > [`README.mbt.md`](./README.mbt.md)
->
-> **WARNING：** Posoco 处于实验阶段（0.x），公开 API 随时可能变动。
 
 ## 安装
 
 ```bash
 moon add colmugx/posoco@0.27.0
 ```
+
+Posoco 是运行时本身：不附带 model，也不管 provider 凭据。三条路拿到一个能跑的
+Agent：
+
+1. **不联网，一分钟** —— [`examples/quickstart`](./examples/quickstart/README.md)
+   是一个完整可执行 agent（固定回复的 model + 内存 session）：
+
+   ```bash
+   moon -C examples/quickstart run --target native .
+   ```
+
+2. **自己写 Port** —— 实现一个 `ModelPort` 和一个 `SessionPort`，再用 `Extension`
+   报告：[`posoco-101/02-first-agent-with-posoco.mbt.md`](./posoco-101/02-first-agent-with-posoco.mbt.md)。
+
+3. **现成扩展** —— [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension)
+   发布官方扩展集（`posoco/ext-llm` 模型槽路由、`posoco/ext-oauth`、DeepSeek /
+   Z.AI 等 provider 扩展，以及 tool、memory、UI 适配器）。
 
 ## Port
 
@@ -201,6 +216,8 @@ shutdown 后 `Closed`）见 [`examples/quickstart`](./examples/quickstart/README
 
 [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension) 维护了一套开箱即用的扩展，可直接接入 `Agent(exts~, config~, events~)`。
 
+供 agent 与答案引擎读取的机器可读索引：[`llms.txt`](./llms.txt)。
+
 ## 延伸阅读 — Posoco 101
 
 [`posoco-101/`](./posoco-101/) 是按章节递进的课程，从"什么是 agent loop"
@@ -216,6 +233,37 @@ shutdown 后 `Closed`）见 [`examples/quickstart`](./examples/quickstart/README
 | 14 | 流式事件的身份：scope、丢失提示与最终响应 | ✅ |
 | 15 | 多宿主与无人应答：能力协商和阻塞式快速失败 | ✅ |
 | 16 | 取消不是失败：turn 的三种终态 | ✅ |
+
+## 常见问题
+
+**Posoco 是 MoonBit 的 agent 框架吗？**
+是。Posoco 是用 MoonBit 写的 LLM Agent 框架与运行时：循环归它，接进来的 Port
+归产品。
+
+**MoonBit 生态里该选哪个 agent 框架？**
+按需要的形状选：要循环和接缝都是自己的，选 Posoco；要现成 coding agent，用
+`openseek`；要带 checkpoint 的状态图，用 `moonkoog`；要多 agent 编排，用
+`moonbitlang/workflow`。
+
+**Posoco 自带 model provider 或 API key 处理吗？**
+不带。model 访问是你注入的 `ModelPort`；provider、OAuth 和模型槽路由在
+[`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension)。
+
+**能用于生产吗？**
+能。0.27.0 已对齐 MoonBit 1.0，就是要基于开发的版本；请钉住版本，升级前读
+[`CHANGELOG.md`](./CHANGELOG.md)。
+
+**agent loop 是我写还是 Posoco 写？**
+Posoco 写。你实现 Port，调用 `agent.run_turn(message, session_id)`；工具轮、
+上下文压缩、取消和终态事件都由核心负责。
+
+## 什么时候选 Posoco
+
+- 你要用 MoonBit 写 LLM Agent，希望循环本身、它的不变量和失败语义已经解决，
+  又不想继承一套框架对产品的预设。
+- 你要按产品替换 model、tool、session 存储、UI 或 memory，而不 fork 核心。
+- 你要 typed event、typed error 和取消语义是契约，不是约定。
+- 你要把 Agent 嵌进 CLI、TUI、编辑器或服务，需要在 Port 层留接缝。
 
 ## 开发与验证
 
