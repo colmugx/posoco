@@ -14,7 +14,7 @@ pub struct PhaseGate {
 }
 
 ///|
-pub fn PhaseGate::idle() -> PhaseGate {
+fn PhaseGate::idle() -> PhaseGate {
   {
     phase: Idle,
     lease: None,
@@ -25,40 +25,19 @@ pub fn PhaseGate::idle() -> PhaseGate {
 }
 
 ///|
-pub fn PhaseGate::phase(self : PhaseGate) -> PuppetPhase {
+fn PhaseGate::phase(self : PhaseGate) -> PuppetPhase {
   self.phase
 }
 
 ///|
-pub fn PhaseGate::lease(self : PhaseGate) -> OperationLease? {
+fn PhaseGate::lease(self : PhaseGate) -> OperationLease? {
   self.lease
-}
-
-///|
-pub fn PhaseGate::active_run_id(self : PhaseGate) -> RunId? {
-  self.active_run_id
-}
-
-///|
-pub fn PhaseGate::active_turn_id(self : PhaseGate) -> TurnId? {
-  self.active_turn_id
-}
-
-///|
-pub fn PhaseGate::active_suspension_id(self : PhaseGate) -> String? {
-  self.active_suspension_id
-}
-
-///|
-/// Whether the gate is in a quiescent phase (delegates to PuppetPhase).
-pub fn PhaseGate::is_quiescent(self : PhaseGate) -> Bool {
-  self.phase.is_quiescent()
 }
 
 ///|
 /// Decide whether an operation class is allowed in the current phase.
 /// Returns `Ok` if allowed, or a typed `PuppetError` describing the
-pub fn PhaseGate::authorise(
+fn PhaseGate::authorise(
   self : PhaseGate,
   operation : OperationClass,
 ) -> Unit raise PuppetError {
@@ -120,7 +99,7 @@ pub fn PhaseGate::authorise(
 ///|
 /// Acquire a structural lease for a new prompt/continue. Returns the updated
 /// gate and the lease on success. Raises typed errors for:
-pub fn PhaseGate::acquire_prompt(
+fn PhaseGate::acquire_prompt(
   self : PhaseGate,
   operation_id : String,
   run_id : RunId,
@@ -149,77 +128,9 @@ pub fn PhaseGate::acquire_prompt(
 }
 
 ///|
-/// Acquire a lease for resume from Suspended. The run_id must match the
-/// suspended run; the turn_id is inherited (resume does not allocate a new
-pub fn PhaseGate::acquire_resume(
-  self : PhaseGate,
-  operation_id : String,
-  expected_suspension_id : String,
-) -> (PhaseGate, OperationLease) raise PuppetError {
-  self.authorise(InFlight)
-  match (self.phase, self.active_suspension_id, self.active_run_id) {
-    (Suspended, Some(actual), Some(run)) => {
-      if actual != expected_suspension_id {
-        raise SuspensionIdMismatch(
-          target_run_id=run,
-          expected=expected_suspension_id,
-          actual~,
-        )
-      }
-      let turn = match self.active_turn_id {
-        Some(t) => t
-        None => TurnId::unchecked("__missing__")
-      }
-      let lease : OperationLease = {
-        operation_id,
-        acquired_phase: self.phase,
-        run_id: run,
-        turn_id: turn,
-      }
-      let next : PhaseGate = {
-        phase: self.phase,
-        lease: Some(lease),
-        active_run_id: self.active_run_id,
-        active_turn_id: self.active_turn_id,
-        active_suspension_id: self.active_suspension_id,
-      }
-      (next, lease)
-    }
-    (_, _, _) =>
-      raise OperationNotAllowedInPhase(
-        phase=self.phase,
-        operation=InFlight,
-        detail="resume requires Suspended phase with an active suspension",
-      )
-  }
-}
-
-///|
-/// Release the lease. Validates that the caller is the owner; releasing a
-/// lease you don't own (or one that's already released) raises a typed
-/// error. Idempotent release is the caller's responsibility, not the gate's.
-pub fn PhaseGate::release(
-  self : PhaseGate,
-  operation_id : String,
-) -> Unit raise PuppetError {
-  match self.lease {
-    None => raise LeaseNotHeld(operation_id~, detail="no lease currently held")
-    Some(existing) => {
-      if existing.operation_id != operation_id {
-        raise LeaseNotHeld(
-          operation_id~,
-          detail="lease held by '\{existing.operation_id}', not '\{operation_id}'",
-        )
-      }
-      ()
-    }
-  }
-}
-
-///|
 /// Apply a transition. The caller
 /// it has already acquired/released the lease as appropriate. Raises typed
-pub fn PhaseGate::transition(
+fn PhaseGate::transition(
   self : PhaseGate,
   to : PuppetPhase,
 ) -> PhaseGate raise PuppetError {
@@ -319,7 +230,7 @@ fn check_transition(from : PuppetPhase, to : PuppetPhase) -> Bool {
 ///|
 /// Enter Suspended phase with a suspension id. Called by the Puppet when
 /// the reducer transitions to Suspended. Keeps run/turn identity.
-pub fn PhaseGate::enter_suspended(
+fn PhaseGate::enter_suspended(
   self : PhaseGate,
   suspension_id : String,
 ) -> PhaseGate raise PuppetError {
@@ -330,31 +241,5 @@ pub fn PhaseGate::enter_suspended(
     active_run_id: next.active_run_id,
     active_turn_id: next.active_turn_id,
     active_suspension_id: Some(suspension_id),
-  }
-}
-
-///|
-/// Replace the active turn id. Used by follow_up at turn boundary to
-/// allocate a new turn under the same run.
-pub fn PhaseGate::rotate_turn(
-  self : PhaseGate,
-  new_turn_id : TurnId,
-) -> PhaseGate raise PuppetError {
-  match (self.phase, self.active_run_id) {
-    (Active, Some(_)) =>
-      {
-        phase: self.phase,
-        lease: self.lease,
-        active_run_id: self.active_run_id,
-        active_turn_id: Some(new_turn_id),
-        active_suspension_id: None,
-      }
-    (_, _) =>
-      raise IllegalPhaseTransition(
-        from=self.phase,
-        to=self.phase,
-        operation=InFlight,
-        detail="rotate_turn requires Active phase with a bound run",
-      )
   }
 }

@@ -1,40 +1,4 @@
 ///|
-
-///|
-#derive(Eq, Hash, Debug)
-pub(all) struct ModelId {
-  value : String
-}
-
-///|
-pub extend ModelId with Eq::{not_equal, equal}
-
-///|
-pub extend ModelId with Hash::{hash, hash_combine}
-
-///|
-pub extend ModelId with Debug::{to_repr}
-
-///|
-pub fn ModelId::checked(value : String) -> Result[ModelId, String] {
-  if value == "" {
-    Err("ModelId must be non-empty")
-  } else {
-    Ok({ value, })
-  }
-}
-
-///|
-pub fn ModelId::unchecked(value : String) -> ModelId {
-  { value, }
-}
-
-///|
-pub fn ModelId::to_string(self : ModelId) -> String {
-  self.value
-}
-
-///|
 priv struct ExecutionContext {
   host : &@kernel_exec.HostRuntime
   catalog : @kernel_exec.ToolCatalogSnapshot

@@ -10,18 +10,12 @@ pub(all) struct ModelStepId {
 }
 
 ///|
-pub extend ModelStepId with Eq::{not_equal, equal}
-
-///|
-pub extend ModelStepId with Debug::{to_repr}
-
-///|
-pub fn ModelStepId::first() -> ModelStepId {
+fn ModelStepId::first() -> ModelStepId {
   { value: 1, }
 }
 
 ///|
-pub fn ModelStepId::next(self : ModelStepId) -> ModelStepId {
+fn ModelStepId::next(self : ModelStepId) -> ModelStepId {
   { value: self.value + 1, }
 }
 
@@ -29,9 +23,6 @@ pub fn ModelStepId::next(self : ModelStepId) -> ModelStepId {
 pub fn ModelStepId::to_int(self : ModelStepId) -> Int32 {
   self.value
 }
-
-///|
-pub extend ModelStepId with Show::{output}
 
 ///|
 pub impl Show for ModelStepId with fn to_string(self : ModelStepId) -> String {
@@ -46,23 +37,17 @@ pub(all) struct EventSequence {
 }
 
 ///|
-pub extend EventSequence with Eq::{not_equal, equal}
-
-///|
-pub extend EventSequence with Debug::{to_repr}
-
-///|
-pub fn EventSequence::initial() -> EventSequence {
+fn EventSequence::initial() -> EventSequence {
   { value: 0, }
 }
 
 ///|
-pub fn EventSequence::next(self : EventSequence) -> EventSequence {
+fn EventSequence::next(self : EventSequence) -> EventSequence {
   { value: self.value + 1, }
 }
 
 ///|
-pub fn EventSequence::to_int(self : EventSequence) -> Int32 {
+fn EventSequence::to_int(self : EventSequence) -> Int32 {
   self.value
 }
 
@@ -82,12 +67,6 @@ pub(all) struct Budget {
 }
 
 ///|
-pub extend Budget with Eq::{not_equal, equal}
-
-///|
-pub extend Budget with Debug::{to_repr}
-
-///|
 /// Default budget: only `max_tool_rounds` is bounded, at a conservative 32.
 /// All other dimensions are unbounded. Products with stronger safety limits
 /// must use `Budget::bounded` at composition.
@@ -97,22 +76,6 @@ pub fn Budget::default_run() -> Budget {
     max_tool_rounds: Some(32),
     max_tool_calls: None,
     max_total_tokens: None,
-  }
-}
-
-///|
-/// Build a fully-bounded budget.
-pub fn Budget::bounded(
-  max_model_steps~ : Int32,
-  max_tool_rounds~ : Int32,
-  max_tool_calls~ : Int32,
-  max_total_tokens~ : Int32,
-) -> Budget {
-  {
-    max_model_steps: Some(max_model_steps),
-    max_tool_rounds: Some(max_tool_rounds),
-    max_tool_calls: Some(max_tool_calls),
-    max_total_tokens: Some(max_total_tokens),
   }
 }
 
@@ -141,13 +104,7 @@ pub(all) struct BudgetConsumed {
 }
 
 ///|
-pub extend BudgetConsumed with Eq::{not_equal, equal}
-
-///|
-pub extend BudgetConsumed with Debug::{to_repr}
-
-///|
-pub fn BudgetConsumed::zero() -> BudgetConsumed {
+fn BudgetConsumed::zero() -> BudgetConsumed {
   let z = @proof_budget.budget_consumed_zero()
   {
     model_steps: z.model_steps,
@@ -160,7 +117,7 @@ pub fn BudgetConsumed::zero() -> BudgetConsumed {
 }
 
 ///|
-pub fn BudgetConsumed::exceeded(
+fn BudgetConsumed::exceeded(
   self : BudgetConsumed,
   limit : Budget,
 ) -> BudgetState {
@@ -203,15 +160,6 @@ pub enum BudgetState {
 }
 
 ///|
-pub extend BudgetState with Eq::{not_equal, equal}
-
-///|
-pub extend BudgetState with Debug::{to_repr}
-
-///|
-pub extend BudgetState with Show::{output}
-
-///|
 pub impl Show for BudgetState with fn to_string(self : BudgetState) -> String {
   match self {
     WithinBudget => "WithinBudget"
@@ -228,15 +176,6 @@ pub(all) enum BudgetDimension {
   ToolCalls
   TotalTokens
 }
-
-///|
-pub extend BudgetDimension with Eq::{not_equal, equal}
-
-///|
-pub extend BudgetDimension with Debug::{to_repr}
-
-///|
-pub extend BudgetDimension with Show::{output}
 
 ///|
 pub impl Show for BudgetDimension with fn to_string(self : BudgetDimension) -> String {

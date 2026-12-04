@@ -19,15 +19,6 @@ pub(all) enum SavepointKind {
 }
 
 ///|
-pub extend SavepointKind with Eq::{not_equal, equal}
-
-///|
-pub extend SavepointKind with Debug::{to_repr}
-
-///|
-pub extend SavepointKind with Show::{output}
-
-///|
 pub impl Show for SavepointKind with fn to_string(self : SavepointKind) -> String {
   match self {
     InputAccepted => "InputAccepted"
@@ -54,13 +45,7 @@ pub(all) struct JournalEntryIdentity {
 }
 
 ///|
-pub extend JournalEntryIdentity with Eq::{not_equal, equal}
-
-///|
-pub extend JournalEntryIdentity with Debug::{to_repr}
-
-///|
-pub extend JournalEntryIdentity with Show::{to_string, output}
+pub extend JournalEntryIdentity with Show::{to_string}
 
 ///|
 pub impl Show for JournalEntryIdentity with fn to_string(
@@ -83,12 +68,6 @@ pub(all) struct JournalEntry {
   /// Opaque canonical payload. The journal does not interpret this.
   payload : Json
 }
-
-///|
-pub extend JournalEntry with Eq::{not_equal, equal}
-
-///|
-pub extend JournalEntry with Debug::{to_repr}
 
 ///|
 /// Port: append-only journal with monotonic revision and identity validation.
@@ -141,13 +120,6 @@ pub fn InMemoryJournal::InMemoryJournal() -> InMemoryJournal {
     terminal_runs: Map::from_array([]),
     append_count: 0,
   }
-}
-
-///|
-/// Number of successful non-empty append barriers. Exposed for deterministic
-/// performance-gate fixtures; production code relies on journal revisions.
-pub fn InMemoryJournal::append_count(self : InMemoryJournal) -> Int32 {
-  self.append_count
 }
 
 ///|
@@ -270,18 +242,18 @@ fn InMemoryJournal::entries_for_savepoint_impl(
 ///|
 /// Test adapter: wraps an InMemoryJournal and fails on the Nth append call
 /// with a typed barrier failure. Used by the C-JOURNAL-APPEND-FAIL fixture.
-pub struct FailOnNthJournal {
-  inner : InMemoryJournal
-  fail_on : Int32
-  mut call_count : Int32
-}
-
-///|
 pub fn FailOnNthJournal::FailOnNthJournal(
   inner : InMemoryJournal,
   fail_on : Int32,
 ) -> FailOnNthJournal {
   { inner, fail_on, call_count: 0, }
+}
+
+///|
+pub struct FailOnNthJournal {
+  inner : InMemoryJournal
+  fail_on : Int32
+  mut call_count : Int32
 }
 
 ///|

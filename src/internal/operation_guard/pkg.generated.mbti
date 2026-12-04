@@ -18,8 +18,6 @@ pub fn OperationGuard::begin_execution(Self, String) -> Unit
 pub fn OperationGuard::busy(Self) -> OperationBusy?
 pub fn OperationGuard::clear_current(Self, String) -> Bool
 pub fn OperationGuard::current_id(Self) -> String?
-pub fn OperationGuard::current_session(Self) -> String?
-pub fn OperationGuard::has_current(Self) -> Bool
 pub fn OperationGuard::has_execution(Self) -> Bool
 pub fn OperationGuard::register_cancel(Self, String, () -> Unit) -> Unit
 pub fn OperationGuard::request_cancel(Self) -> Unit

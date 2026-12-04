@@ -12,12 +12,6 @@ pub(all) struct MessageAddress {
 }
 
 ///|
-pub extend MessageAddress with Eq::{equal, not_equal}
-
-///|
-pub extend MessageAddress with Debug::{to_repr}
-
-///|
 pub(all) struct QueuedMessage {
   command_id : CommandId
   address : MessageAddress
@@ -54,7 +48,7 @@ pub struct MessageInbox {
 }
 
 ///|
-pub fn MessageInbox::MessageInbox() -> MessageInbox {
+fn MessageInbox::MessageInbox() -> MessageInbox {
   let owner_id = next_message_inbox_id.val
   next_message_inbox_id.val = owner_id + 1
   {
@@ -121,12 +115,12 @@ pub fn MessageInbox::current_address(self : MessageInbox) -> MessageAddress? {
 }
 
 ///|
-pub fn MessageInbox::close_step(self : MessageInbox) -> Unit {
+fn MessageInbox::close_step(self : MessageInbox) -> Unit {
   self.step_open = false
 }
 
 ///|
-pub fn MessageInbox::close_turn(self : MessageInbox) -> Unit {
+fn MessageInbox::close_turn(self : MessageInbox) -> Unit {
   self.step_open = false
   self.address = None
   self.initial_command_id = None
@@ -189,9 +183,7 @@ pub fn MessageInbox::follow_up_depth(self : MessageInbox) -> Int32 {
 }
 
 ///|
-pub fn MessageInbox::pending_steer_messages(
-  self : MessageInbox,
-) -> Array[Message] {
+fn MessageInbox::pending_steer_messages(self : MessageInbox) -> Array[Message] {
   self.pending
   .filter(fn(entry) {
     !entry.selected &&
@@ -202,7 +194,7 @@ pub fn MessageInbox::pending_steer_messages(
 }
 
 ///|
-pub fn MessageInbox::select_steers(self : MessageInbox) -> Array[QueuedMessage] {
+fn MessageInbox::select_steers(self : MessageInbox) -> Array[QueuedMessage] {
   let selected : Array[QueuedMessage] = []
   for entry in self.pending {
     if !entry.selected &&
@@ -245,7 +237,7 @@ pub fn MessageInbox::set_follow_up_callback(
 }
 
 ///|
-pub fn MessageInbox::confirm(self : MessageInbox, command_id : String) -> Unit {
+fn MessageInbox::confirm(self : MessageInbox, command_id : String) -> Unit {
   for index, entry in self.pending {
     if entry.command.command_id.to_string() == command_id {
       ignore(self.pending.remove(index))
@@ -263,12 +255,12 @@ pub fn MessageInbox::confirm(self : MessageInbox, command_id : String) -> Unit {
 }
 
 ///|
-pub fn MessageInbox::initial_command(self : MessageInbox) -> String? {
+fn MessageInbox::initial_command(self : MessageInbox) -> String? {
   self.initial_command_id
 }
 
 ///|
-pub fn MessageInbox::confirm_initial(self : MessageInbox) -> Unit {
+fn MessageInbox::confirm_initial(self : MessageInbox) -> Unit {
   match self.initial_command_id {
     Some(command_id) => {
       self.initial_command_id = None
@@ -279,7 +271,7 @@ pub fn MessageInbox::confirm_initial(self : MessageInbox) -> Unit {
 }
 
 ///|
-pub fn MessageInbox::discard(
+fn MessageInbox::discard(
   self : MessageInbox,
   command_id : String,
   reason : String,
@@ -321,7 +313,7 @@ pub fn MessageInbox::acknowledge_step_delivery(
 ///|
 /// A failed/cancelled subscriber must not erase a committed delivery receipt.
 /// Clear before callbacks so reentrant listeners cannot publish it twice.
-pub fn MessageInbox::flush_step_deliveries(self : MessageInbox) -> Unit {
+fn MessageInbox::flush_step_deliveries(self : MessageInbox) -> Unit {
   let deliveries = self.committed_steps.copy()
   self.committed_steps.clear()
   if self.on_step_delivery is Some(callback) {

@@ -36,9 +36,6 @@ pub extend InMemoryJournal with RunJournal::{
 }
 
 ///|
-pub extend NoopContributor with JournalContributor::{contribute}
-
-///|
 pub extend OperationClass with Show::{to_string}
 
 ///|

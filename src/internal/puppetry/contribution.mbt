@@ -20,12 +20,6 @@ pub(all) struct PreCommitContext {
 }
 
 ///|
-pub extend PreCommitContext with Eq::{not_equal, equal}
-
-///|
-pub extend PreCommitContext with Debug::{to_repr}
-
-///|
 /// Typed contribution from a JournalContributor. Carries:
 /// - `contributor_id`: stable identifier of the proposing contributor
 #derive(Eq, Debug)
@@ -33,33 +27,6 @@ pub(all) struct JournalContribution {
   contributor_id : String
   provenance : String
   proposed_entries : Array[JournalEntry]
-}
-
-///|
-pub extend JournalContribution with Eq::{not_equal, equal}
-
-///|
-pub extend JournalContribution with Debug::{to_repr}
-
-///|
-/// Construct an empty contribution (contributor chooses to add nothing).
-pub fn JournalContribution::empty(
-  contributor_id : String,
-  provenance : String,
-) -> JournalContribution {
-  { contributor_id, provenance, proposed_entries: [], }
-}
-
-///|
-/// Construct a contribution with proposed entries. The contributor must
-/// assign entry_seq values that do not collide with base_entries or other
-/// contributions; the coordinator validates.
-pub fn JournalContribution::with_entries(
-  contributor_id : String,
-  provenance : String,
-  entries : Array[JournalEntry],
-) -> JournalContribution {
-  { contributor_id, provenance, proposed_entries: entries.copy(), }
 }
 
 ///|
@@ -72,9 +39,6 @@ pub(all) suberror ContributionError {
   /// Contributor observed inconsistent state (e.g. wrong run id).
   Inconsistent(contributor_id~ : String, detail~ : String)
 }
-
-///|
-pub extend ContributionError with Show::{output}
 
 ///|
 pub impl Show for ContributionError with fn to_string(self : ContributionError) -> String {
@@ -103,42 +67,6 @@ pub(open) trait JournalContributor {
 }
 
 ///|
-/// Default contributor that proposes nothing. Used when no extension needs
-/// pre-commit hooks; also a baseline for tests.
-pub(all) struct NoopContributor {
-  id : String
-}
-
-///|
-pub fn NoopContributor::NoopContributor() -> NoopContributor {
-  { id: "noop", }
-}
-
-///|
-pub fn NoopContributor::with_id(id : String) -> NoopContributor {
-  { id, }
-}
-
-///|
-pub extend NoopContributor with JournalContributor::{contributor_id, provenance}
-
-///|
-pub impl JournalContributor for NoopContributor with fn contributor_id(self) -> String {
-  self.id
-}
-
-///|
-pub impl JournalContributor for NoopContributor with fn provenance(_self) -> String {
-  "noop"
-}
-
-///|
-pub impl JournalContributor for NoopContributor with fn contribute(
-  self,
-  _ctx : PreCommitContext,
-) -> JournalContribution raise ContributionError {
-  JournalContribution::empty(self.id, "noop")
-}
 
 ///|
 /// Frozen pending batch. Built by `prepare_batch`; committed by `commit`.
@@ -153,12 +81,6 @@ pub(all) struct FrozenBatch {
   /// post-freeze mutation of the underlying arrays.
   frozen_entry_keys : Array[String]
 }
-
-///|
-pub extend FrozenBatch with Eq::{not_equal, equal}
-
-///|
-pub extend FrozenBatch with Debug::{to_repr}
 
 ///|
 fn prepare_batch(

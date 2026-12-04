@@ -15,7 +15,7 @@ pub(all) suberror SchedulingError {
 }
 
 ///|
-pub extend SchedulingError with Show::{to_string, output}
+pub extend SchedulingError with Show::{to_string}
 
 ///|
 pub impl Show for SchedulingError with fn to_string(self : SchedulingError) -> String {
@@ -41,15 +41,6 @@ pub(all) struct ExecutionWave {
 }
 
 ///|
-pub extend ExecutionWave with Eq::{not_equal, equal}
-
-///|
-pub extend ExecutionWave with Debug::{to_repr}
-
-///|
-pub extend ExecutionWave with Show::{output}
-
-///|
 pub impl Show for ExecutionWave with fn to_string(self : ExecutionWave) -> String {
   "Wave([\{self.calls.map(fn(c) { c.call_id.to_string() }).join(", ")}])"
 }
@@ -68,33 +59,12 @@ pub(all) struct ExecutionPlan {
 }
 
 ///|
-pub extend ExecutionPlan with Eq::{not_equal, equal}
-
-///|
-pub extend ExecutionPlan with Debug::{to_repr}
-
-///|
 pub fn ExecutionPlan::waves(self : ExecutionPlan) -> Array[ExecutionWave] {
   self.waves.copy()
 }
 
 ///|
-pub fn ExecutionPlan::wave_count(self : ExecutionPlan) -> Int32 {
-  self.waves.length()
-}
-
-///|
-/// Total number of calls across all waves.
-pub fn ExecutionPlan::total_calls(self : ExecutionPlan) -> Int32 {
-  let mut n = 0
-  for w in self.waves {
-    n = n + w.calls.length()
-  }
-  n
-}
-
-///|
-pub extend ExecutionPlan with Show::{to_string, output}
+pub extend ExecutionPlan with Show::{to_string}
 
 ///|
 pub impl Show for ExecutionPlan with fn to_string(self : ExecutionPlan) -> String {
@@ -161,8 +131,6 @@ pub fn schedule(
 }
 
 ///|
-/// Single-line plan trace for logs. Includes call ids, names and policies;
-/// NEVER includes arguments or schema payloads.
 pub fn ExecutionPlan::trace(self : ExecutionPlan) -> String {
   self.waves
   .mapi(fn(wave_index, wave) {

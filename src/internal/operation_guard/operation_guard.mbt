@@ -88,18 +88,8 @@ pub fn OperationGuard::abort_admit(
 }
 
 ///|
-pub fn OperationGuard::has_current(self : OperationGuard) -> Bool {
-  self.current_id is Some(_)
-}
-
-///|
 pub fn OperationGuard::current_id(self : OperationGuard) -> String? {
   self.current_id
-}
-
-///|
-pub fn OperationGuard::current_session(self : OperationGuard) -> String? {
-  self.current_session
 }
 
 ///|
