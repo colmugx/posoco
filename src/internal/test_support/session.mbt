@@ -89,7 +89,7 @@ pub fn RecordingSessionPort::fail_load(
 pub fn RecordingSessionPort::fail_save(
   self : RecordingSessionPort,
   id : String,
-  ) -> Unit {
+) -> Unit {
   self.save_failures.push(id)
 }
 
