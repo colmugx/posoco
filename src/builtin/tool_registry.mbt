@@ -43,12 +43,6 @@ pub fn ToolRegistry::register_strict(
 }
 
 ///|
-pub fn ToolRegistry::unregister(self : ToolRegistry, name : String) -> Unit {
-  self.tools.remove(name)
-  self.executors.remove(name)
-}
-
-///|
 pub extend ToolRegistry with @port.ToolProvider::{execute, list_tools}
 
 ///|

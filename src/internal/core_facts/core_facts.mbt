@@ -379,6 +379,15 @@ pub fn CoreFacts::record_new_thread(
     _ => return Err("parent shadow tracking is not active for this run")
   }
   let mut allocated_snapshot : Int32? = None
+  let alloc_source = fn() -> CoreSource {
+    let version = self.store.record_source_snapshot(
+      parent_session_id,
+      capture.messages,
+      capture.metadata,
+    )
+    allocated_snapshot = Some(version)
+    { sid: parent_session_id, version, prefix: capture.prefix, }
+  }
   let source_result : Result[CoreSource, CoreVersionError] = Ok(
     match self.store.current(parent_session_id) {
       current if core_shadow_messages_equal(
@@ -390,17 +399,10 @@ pub fn CoreFacts::record_new_thread(
           version: current.version,
           prefix: capture.prefix,
         }
-      _ => {
-        let version = self.store.record_source_snapshot(
-          parent_session_id,
-          capture.messages,
-          capture.metadata,
-        )
-        allocated_snapshot = Some(version)
-        { sid: parent_session_id, version, prefix: capture.prefix, }
-      }
+      _ => alloc_source()
     },
   ) catch {
+    UnknownSession(..) => Ok(alloc_source())
     error => Err(error)
   }
   let source = match source_result {
