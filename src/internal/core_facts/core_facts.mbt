@@ -13,6 +13,7 @@ priv struct CoreCommit {
   run_id : String
   revision : Int32
   savepoint_id : String
+  raw_messages : Array[@kernel.Message]
 }
 
 ///|
@@ -528,6 +529,7 @@ pub fn CoreFacts::record_boundary(
           run_id,
           revision: committed_revision,
           savepoint_id,
+          raw_messages: messages,
         }
         if is_terminal {
           self.state[session_id] = Complete
@@ -575,20 +577,39 @@ pub fn CoreFacts::record_boundary(
       return
     }
   }
-  if metadata_update is None &&
-    core_shadow_messages_equal(current_messages, messages) {
+  let prev_raw : Array[@kernel.Message]? = match
+    self.last_commit.get(session_id) {
+    Some(c) if c.run_id == run_id &&
+      c.raw_messages.length() == current_messages.length() =>
+      Some(c.raw_messages)
+    _ => None
+  }
+  let is_same = match prev_raw {
+    Some(raw) => core_shadow_messages_equal(raw, messages)
+    None => core_shadow_messages_equal(current_messages, messages)
+  }
+  if metadata_update is None && is_same {
     self.last_commit[session_id] = {
       run_id,
       revision: committed_revision,
       savepoint_id,
+      raw_messages: messages,
     }
     if is_terminal {
       self.state[session_id] = Complete
     }
     return
   }
+  let is_prefix = if is_same {
+    true
+  } else {
+    match prev_raw {
+      Some(raw) => core_shadow_messages_is_prefix(raw, messages)
+      None => core_shadow_messages_is_prefix(current_messages, messages)
+    }
+  }
   let recorded : Result[Int32, CoreVersionError] = Ok(
-    if core_shadow_messages_is_prefix(current_messages, messages) {
+    if is_prefix {
       let tail = messages[current_messages.length():].to_owned()
       self.store.append(session_id, tail, metadata)
     } else {
@@ -608,6 +629,7 @@ pub fn CoreFacts::record_boundary(
         run_id,
         revision: committed_revision,
         savepoint_id,
+        raw_messages: messages,
       }
       if is_terminal {
         self.state[session_id] = Complete
@@ -661,12 +683,12 @@ pub fn CoreFacts::record_terminal(
   if !eligible {
     return Ok(())
   }
-  let current : Result[CoreCurrent, CoreVersionError] = Ok(
-    self.store.current(session_id),
+  let current_messages : Result[Array[@kernel.Message], CoreVersionError] = Ok(
+    self.store.head_messages_readonly(session_id),
   ) catch {
     error => Err(error)
   }
-  let current = match current {
+  let current_messages = match current_messages {
     Ok(value) => value
     Err(error) =>
       return Err(
@@ -678,7 +700,13 @@ pub fn CoreFacts::record_terminal(
         core_shadow_error_label(error),
       )
   }
-  if !core_shadow_messages_equal(current.session.messages, messages) {
+  let matches_committed = match self.last_commit.get(session_id) {
+    Some(c) if c.run_id == run_id &&
+      c.raw_messages.length() == current_messages.length() &&
+      core_shadow_messages_equal(c.raw_messages, messages) => true
+    _ => core_shadow_messages_equal(current_messages, messages)
+  }
+  if !matches_committed {
     self.state[session_id] = Stopped(run_id~, reason="terminal_body_mismatch")
     self.unreadable[session_id] = "terminal_body_mismatch"
     return Err(
@@ -729,11 +757,14 @@ fn core_shadow_messages_equal(
   left : Array[@kernel.Message],
   right : Array[@kernel.Message],
 ) -> Bool {
+  if physical_equal(left, right) {
+    return true
+  }
   if left.length() != right.length() {
     return false
   }
   for i in 0..<left.length() {
-    if left[i] != right[i] {
+    if !physical_equal(left[i], right[i]) && left[i] != right[i] {
       return false
     }
   }
@@ -745,11 +776,14 @@ fn core_shadow_messages_is_prefix(
   prefix : Array[@kernel.Message],
   full : Array[@kernel.Message],
 ) -> Bool {
+  if physical_equal(prefix, full) {
+    return true
+  }
   if prefix.length() > full.length() {
     return false
   }
   for i in 0..<prefix.length() {
-    if prefix[i] != full[i] {
+    if !physical_equal(prefix[i], full[i]) && prefix[i] != full[i] {
       return false
     }
   }

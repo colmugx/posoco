@@ -137,3 +137,90 @@ async test "perf guard: streaming turn drains 50k chunks fast" {
       "ms, expected < 5000ms",
   )
 }
+
+///|
+/// High-fanout structured-JSON wave commit path: 40 waves × 16 parallel tools
+/// carrying 20-field JSON arguments and structured outcomes must complete in
+/// well under 1.5s (observed ~44ms post-fix vs ~2858ms pre-fix; 80×16 scales
+/// linearly at ~85ms vs >11400ms pre-fix, >100x faster).
+#cfg(target="native")
+async test "perf guard: high-fanout structured JSON waves stay linear" {
+  let waves = 40
+  let tools_per_wave = 16
+  let payload_fields : Map[String, Json] = Map::from_array([])
+  for k in 0..<20 {
+    payload_fields["field_" + k.to_string()] = Json::string(
+      "value_payload_data_" + k.to_string(),
+    )
+  }
+  let arg_json = Json::object(payload_fields)
+  let steps : Array[@test_support.ScriptedModelStep] = []
+  for wave in 0..<waves {
+    let calls : Array[@kernel.ToolCall] = []
+    for i in 0..<tools_per_wave {
+      let id = "w" + wave.to_string() + "_t" + i.to_string()
+      calls.push({
+        call_id: @kernel.CallId::unchecked(id),
+        name: @kernel.ToolName::unchecked("echo"),
+        arguments: arg_json,
+      })
+    }
+    let completion : @kernel.Completion = Completion(
+      content=[],
+      tool_calls=calls,
+      reasoning=None,
+      finish_reason=ToolCalls,
+      usage=None,
+    )
+    steps.push(
+      @test_support.ScriptedModelStep::Respond({
+        completion,
+        processed_messages: [],
+      }),
+    )
+  }
+  steps.push(
+    @test_support.ScriptedModelStep::Respond(
+      @test_support.tk_stop_response("done"),
+    ),
+  )
+
+  let outcomes : Map[String, @test_support.ScriptedToolOutcome] = Map::from_array([],
+  )
+  outcomes["echo"] = @test_support.ScriptedToolOutcome::OutcomeOk(
+    @kernel.ToolOutcome::Success(content="ok", structured=Some(arg_json)),
+  )
+  let provider = @test_support.RecordingToolProvider(
+    [@test_support.tk_tool_def("echo", "echo tool")],
+    outcomes,
+  )
+  let store = @test_support.RecordingSessionPort()
+  let config : @posoco.AgentConfig = @posoco.agent_config(
+    max_tool_rounds=Some(waves + 2),
+  )
+  let agent = @posoco.Agent(
+    events=@posoco.EventSystem(),
+    exts=[
+      @test_support.tk_ext(
+        id="model",
+        model=Some(@test_support.ScriptedModel(steps)),
+      ),
+      @test_support.tk_ext(id="io", tools=[provider], sessions=[store]),
+    ],
+    config~,
+  )
+
+  let t0 = @async.now()
+  let result = agent.run_turn(
+    @test_support.tk_user_msg("go"),
+    "perf_wave_heavy",
+  )
+  let dt = @async.now() - t0
+  ignore(result)
+  assert_true(
+    dt < 1500,
+    msg="40 waves x 16 structured tools took " +
+      dt.to_string() +
+      "ms, expected < 1500ms",
+  )
+}

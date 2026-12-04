@@ -381,7 +381,7 @@ pub fn RunState::transition(
     String,
     (@kernel.ToolName, @kernel.ToolOutcome, Int32),
   ] = self.completed_tool_results.copy(),
-  tool_call_positions~ : Map[String, Int32] = self.tool_call_positions.copy(),
+  tool_call_positions~ : Map[String, Int32] = self.tool_call_positions,
   suspension_requirement~ : SuspensionRequirement?,
 ) -> RunState raise KernelError {
   RunState::transition_core(
@@ -453,7 +453,7 @@ fn RunState::with_tool_results(
     self,
     FixedArray::from_array(tool_results),
     completed_tool_results=self.completed_tool_results.copy(),
-    tool_call_positions=self.tool_call_positions.copy(),
+    tool_call_positions=self.tool_call_positions,
   ).validate()
 }
 

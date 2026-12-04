@@ -56,7 +56,10 @@ async fn Puppet::commit_boundary(
   }
   let batch = prepare_batch(ctx, self.config.contributors)
   let committed_rev = commit_batch(self.config.journal, batch)
-  let messages = state.transcript().messages_snapshot()
+  let messages = match step_context {
+    Some(_) => state.transcript().messages_snapshot()
+    None => state.transcript().messages
+  }
   let step_session : @types.Session? = step_context.map(fn(context) {
     { messages, metadata: context.metadata, }
   })
@@ -167,7 +170,8 @@ fn boundary_entry(
     )
   } else {
     let primary = boundary_primary_event(events, kind)
-    (primary.to_string(), kernel_event_payload(primary))
+    let summary = primary.to_string()
+    (summary, kernel_event_payload(primary, summary~))
   }
   let deliveries : Array[Json] = []
   for event in events {
@@ -230,7 +234,7 @@ fn boundary_primary_event(
 }
 
 ///|
-fn kernel_event_payload(event : KernelEvent) -> Json {
+fn kernel_event_payload(event : KernelEvent, summary~ : String = "") -> Json {
   match event {
     RunStarted(details~) =>
       {
@@ -248,7 +252,11 @@ fn kernel_event_payload(event : KernelEvent) -> Json {
       {
         "kind": "ModelStepCompleted",
         "model_step_id": model_step_id.to_int().to_double(),
-        "summary": event.to_string(),
+        "summary": if summary == "" {
+          event.to_string()
+        } else {
+          summary
+        },
       }
     ToolBatchStarted(model_step_id~, calls~) =>
       {

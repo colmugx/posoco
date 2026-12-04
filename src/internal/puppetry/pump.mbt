@@ -595,18 +595,26 @@ async fn Puppet::pump_awaiting_tools(
           Some(entry) => entry.definition.owner
           None => payload.owner
         }
-        let final_call = snapshot_tool_call(current_call)
-        let normalized_pending_effect : Effect = ExecuteTool(effect_id~, payload={
-          call_id: payload.call_id,
-          tool_name: final_call.name,
-          // Keep the reducer's pending payload independent from the effect
-          // handed to the host as well as from every hook input.
-          arguments: @message_snapshot.snapshot_json(final_call.arguments),
-          owner: final_owner,
-          model_step_id: payload.model_step_id,
-          catalog_version: payload.catalog_version,
-          parent: payload.parent,
-        })
+        let final_call = if self.config.hooks.is_empty() {
+          current_call
+        } else {
+          snapshot_tool_call(current_call)
+        }
+        let normalized_pending_effect : Effect = if self.config.hooks.is_empty() {
+          effect
+        } else {
+          ExecuteTool(effect_id~, payload={
+            call_id: payload.call_id,
+            tool_name: final_call.name,
+            // Keep the reducer's pending payload independent from the effect
+            // handed to the host as well as from every hook input.
+            arguments: @message_snapshot.snapshot_json(final_call.arguments),
+            owner: final_owner,
+            model_step_id: payload.model_step_id,
+            catalog_version: payload.catalog_version,
+            parent: payload.parent,
+          })
+        }
         normalized_pending.push(normalized_pending_effect)
         match hook_outcome {
           Some(outcome) =>
@@ -650,34 +658,36 @@ async fn Puppet::pump_awaiting_tools(
     }
   }
 
-  let normalized_result : Result[RunState, PuppetError] = Ok(
-    state.transition(
-      phase=AwaitingTools,
-      transcript=state.transcript(),
-      pending_effects=normalized_pending,
-      next_event_sequence=state.next_event_sequence(),
-      next_effect_id=state.next_effect_id(),
-      current_model_step_id=state.current_model_step_id(),
-      catalog_version=None,
-      budget_consumed=state.budget_consumed(),
-      outcome=state.outcome(),
-      suspension_requirement=state.suspension_requirement(),
-    ),
-  ) catch {
-    error =>
-      Err(
-        ReducerInvariantViolation(
-          category=IllegalPhase(
-            phase="AwaitingTools",
-            detail="failed to normalize finalized tool effects: " +
-              error.to_string(),
+  if !self.config.hooks.is_empty() {
+    let normalized_result : Result[RunState, PuppetError] = Ok(
+      state.transition(
+        phase=AwaitingTools,
+        transcript=state.transcript(),
+        pending_effects=normalized_pending,
+        next_event_sequence=state.next_event_sequence(),
+        next_effect_id=state.next_effect_id(),
+        current_model_step_id=state.current_model_step_id(),
+        catalog_version=None,
+        budget_consumed=state.budget_consumed(),
+        outcome=state.outcome(),
+        suspension_requirement=state.suspension_requirement(),
+      ),
+    ) catch {
+      error =>
+        Err(
+          ReducerInvariantViolation(
+            category=IllegalPhase(
+              phase="AwaitingTools",
+              detail="failed to normalize finalized tool effects: " +
+                error.to_string(),
+            ),
           ),
-        ),
-      )
-  }
-  state = match normalized_result {
-    Err(error) => return StopWith(self.finalize_rejected(error~))
-    Ok(value) => value
+        )
+    }
+    state = match normalized_result {
+      Err(error) => return StopWith(self.finalize_rejected(error~))
+      Ok(value) => value
+    }
   }
 
   if !approved_finalized.is_empty() {

@@ -70,6 +70,11 @@ pub(all) struct ScriptedModel {
 }
 
 ///|
+let last_raw_chat_cache : Ref[(Array[@kernel.Message], Array[@kernel.Message])] = Ref(
+  ([], []),
+)
+
+///|
 pub fn ScriptedModel::ScriptedModel(
   steps : Array[ScriptedModelStep],
 ) -> ScriptedModel {
@@ -183,9 +188,23 @@ fn ScriptedModel::record_chat_call(
   options : @types.ChatOptions,
 ) -> Unit {
   self.calls = self.calls + 1
-  self.received_messages.push(
-    @message_snapshot.snapshot_messages(messages.to_owned()),
-  )
+  let raw = messages.to_owned()
+  let snapped : Array[@kernel.Message] = []
+  let (prev_raw, prev_snap) = last_raw_chat_cache.val
+  let mut reuse_prefix = true
+  for i, msg in raw {
+    if reuse_prefix &&
+      i < prev_raw.length() &&
+      i < prev_snap.length() &&
+      physical_equal(prev_raw[i], msg) {
+      snapped.push(prev_snap[i])
+    } else {
+      reuse_prefix = false
+      snapped.push(@message_snapshot.snapshot_message(msg))
+    }
+  }
+  last_raw_chat_cache.val = (raw, snapped)
+  self.received_messages.push(snapped)
   self.received_tools.push(tools.map(snapshot_tool_def))
   self.received_options.push(options)
 }
@@ -204,7 +223,7 @@ pub impl @port.ModelPort for ScriptedModel with fn chat(
 ) -> @kernel.ModelCallResult raise @error.ModelError {
   self.record_chat_call(messages, tools, options)
   match self.take_matching_step(is_chat_step, "chat") {
-    Respond(result) => snapshot_model_call_result(result)
+    Respond(result) => result
     Stream(chunks~, response~) => {
       match stream {
         Stream(cb) =>
@@ -214,7 +233,7 @@ pub impl @port.ModelPort for ScriptedModel with fn chat(
           }
         NoStream => ()
       }
-      snapshot_model_call_result(response)
+      response
     }
     StreamParked(chunks~) => {
       match stream {

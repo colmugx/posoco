@@ -19,6 +19,9 @@ fn EventRuntime::enqueue(
   scope : @types.EventScope?,
   event : @events.Event,
 ) -> Unit {
+  if self.listeners.is_empty() && !self.delivering.val {
+    return
+  }
   // Core payloads are copied at the enqueue boundary: a producer that keeps
   // mutating the value it handed over cannot change what listeners see.
   let core = match event {
@@ -54,12 +57,13 @@ fn EventRuntime::drain(self : EventRuntime) -> Unit {
       if self.closed.val {
         break
       }
+      let single_listener = listeners.length() == 1
       for listener in listeners {
         if self.closed.val {
           break
         }
         if listener_accepts(listener, queued.namespace_) {
-          (listener.handler)(envelope_of(queued))
+          (listener.handler)(envelope_of(queued, copy_core=!single_listener))
         }
       }
     }
@@ -78,13 +82,22 @@ fn listener_accepts(
 }
 
 ///|
-fn envelope_of(queued : QueuedEvent) -> @events.EventEnvelope {
+fn envelope_of(
+  queued : QueuedEvent,
+  copy_core~ : Bool = true,
+) -> @events.EventEnvelope {
   match queued.core {
     Some(core) =>
       EventEnvelope(
         namespace_=queued.namespace_,
         scope=queued.scope,
-        event=@events.Core(@event_snapshot.snapshot_turn_event(core)),
+        event=@events.Core(
+          if copy_core {
+            @event_snapshot.snapshot_turn_event(core)
+          } else {
+            core
+          },
+        ),
       )
     None =>
       EventEnvelope(
