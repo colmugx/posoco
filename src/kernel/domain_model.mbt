@@ -23,48 +23,30 @@ pub(all) struct Usage {
 }
 
 ///|
-pub extend Usage with Eq::{not_equal, equal}
-
-///|
-pub extend Usage with Debug::{to_repr}
-
-///|
 /// Validate provider-reported token usage before it enters the reducer.
 ///
 /// Every field is optional because providers omit different dimensions, but a
 /// reported value is always a count and therefore must be non-negative. Keep
 /// this check here as the single canonical usage invariant so every host
 /// adapter applies exactly the same rule.
+#inline
 pub fn Usage::validate(self : Usage) -> Result[Unit, String] {
-  let fields : Array[(String, Int32?)] = [
-    ("input_tokens", self.input_tokens),
-    ("output_tokens", self.output_tokens),
-    ("total_tokens", self.total_tokens),
-    ("cached_input_tokens", self.cached_input_tokens),
-    ("uncached_input_tokens", self.uncached_input_tokens),
-  ]
-  for entry in fields {
-    let (field, value) = entry
-    match value {
-      Some(n) if n < 0 => return Err("usage." + field + " must be non-negative")
-      _ => ()
-    }
+  if self.input_tokens is Some(n) && n < 0 {
+    return Err("usage.input_tokens must be non-negative")
+  }
+  if self.output_tokens is Some(n) && n < 0 {
+    return Err("usage.output_tokens must be non-negative")
+  }
+  if self.total_tokens is Some(n) && n < 0 {
+    return Err("usage.total_tokens must be non-negative")
+  }
+  if self.cached_input_tokens is Some(n) && n < 0 {
+    return Err("usage.cached_input_tokens must be non-negative")
+  }
+  if self.uncached_input_tokens is Some(n) && n < 0 {
+    return Err("usage.uncached_input_tokens must be non-negative")
   }
   Ok(())
-}
-
-///|
-pub extend Usage with Show::{to_string, output}
-
-///|
-pub impl Show for Usage with fn to_string(self : Usage) -> String {
-  let fmt = fn(opt : Int32?) -> String {
-    match opt {
-      Some(n) => n.to_string()
-      None => "?"
-    }
-  }
-  "Usage(in=\{fmt(self.input_tokens)}, out=\{fmt(self.output_tokens)}, total=\{fmt(self.total_tokens)}, cached=\{fmt(self.cached_input_tokens)}, uncached=\{fmt(self.uncached_input_tokens)})"
 }
 
 ///|
@@ -83,12 +65,6 @@ pub(all) struct Completion {
 }
 
 ///|
-pub extend Completion with Eq::{not_equal, equal}
-
-///|
-pub extend Completion with Debug::{to_repr}
-
-///|
 /// Re-flattened assistant payload used inside `Completion`. We cannot
 /// reuse `Message::AssistantMessage` directly because that variant
 /// already carries `finish_reason`; the completion's `message` field is the
@@ -102,12 +78,6 @@ pub(all) struct CompletionPayload {
   reasoning : Reasoning?
   finish_reason : FinishReason
 }
-
-///|
-pub extend CompletionPayload with Eq::{not_equal, equal}
-
-///|
-pub extend CompletionPayload with Debug::{to_repr}
 
 ///|
 /// Build an `Completion` from its parts. The reducer constructs this
@@ -175,13 +145,7 @@ pub(all) enum ModelFailure {
 }
 
 ///|
-pub extend ModelFailure with Eq::{not_equal, equal}
-
-///|
-pub extend ModelFailure with Debug::{to_repr}
-
-///|
-pub extend ModelFailure with Show::{to_string, output}
+pub extend ModelFailure with Show::{to_string}
 
 ///|
 pub impl Show for ModelFailure with fn to_string(self : ModelFailure) -> String {

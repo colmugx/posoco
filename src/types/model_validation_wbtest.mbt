@@ -47,3 +47,14 @@ test "empty follow-up id/name deltas preserve first non-empty tool identity" {
   assert_eq(completion.tool_calls()[0].name.to_string(), "lookup")
   assert_eq(completion.tool_calls()[0].arguments, @json.parse("{\"a\":1}"))
 }
+
+///|
+test "counterexample/stream_accumulator_retains_partial_usage_without_total" {
+  let acc = StreamAccumulator()
+  acc.push(TextDelta(token="hello"))
+  acc.usage_input = Some(12)
+  acc.usage_output = Some(8)
+  acc.usage_total = None
+  let completion = acc.to_completion()
+  assert_true(completion.usage is Some(_))
+}

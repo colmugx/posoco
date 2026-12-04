@@ -26,12 +26,6 @@ pub(all) enum StreamChunk {
 }
 
 ///|
-pub extend StreamChunk with Eq::{not_equal, equal}
-
-///|
-pub extend StreamChunk with Debug::{to_repr}
-
-///|
 /// Validate the scalar part of one provider stream chunk before it reaches a
 /// live sink or the mutable accumulator. Tool-call sparsity is stateful and
 /// is checked by `StreamAccumulator::push` (and by the executor's callback
@@ -80,15 +74,12 @@ pub(all) struct ToolCallBuilder {
 }
 
 ///|
-pub extend ToolCallBuilder with Debug::{to_repr}
-
-///|
 pub fn ToolCallBuilder::ToolCallBuilder() -> ToolCallBuilder {
   { id: "", name: "", arguments_buf: StringBuilder(), }
 }
 
 ///|
-pub fn ToolCallBuilder::arguments_json(self : ToolCallBuilder) -> String {
+fn ToolCallBuilder::arguments_json(self : ToolCallBuilder) -> String {
   self.arguments_buf.to_string()
 }
 
@@ -100,12 +91,6 @@ pub struct ToolCallSnapshot {
   name : String
   arguments_json : String
 }
-
-///|
-pub extend ToolCallSnapshot with Eq::{not_equal, equal}
-
-///|
-pub extend ToolCallSnapshot with Debug::{to_repr}
 
 ///|
 /// Accumulates `StreamChunk` events during a streaming chat call. Modelports
@@ -129,9 +114,6 @@ pub struct StreamAccumulator {
   priv mut usage_output : Int32?
   priv mut usage_total : Int32?
 }
-
-///|
-pub extend StreamAccumulator with Debug::{to_repr}
 
 ///|
 pub fn StreamAccumulator::StreamAccumulator() -> StreamAccumulator {
@@ -314,9 +296,14 @@ pub fn StreamAccumulator::to_completion(
     "tool_calls" | "toolcalls" => ToolCalls
     other => Other(other)
   }
-  let usage : @kernel.Usage? = match self.usage_total {
-    Some(_) => Some(accumulated_usage)
-    None => None
+  let usage : @kernel.Usage? = if self.usage_total is Some(_) ||
+    self.usage_input is Some(_) ||
+    self.usage_output is Some(_) ||
+    self.usage_cached is Some(_) ||
+    self.usage_uncached is Some(_) {
+    Some(accumulated_usage)
+  } else {
+    None
   }
   Completion(
     content~,

@@ -10,9 +10,3 @@ pub(all) enum InvocationResult {
     side_effects_possible~ : Bool,
   )
 }
-
-///|
-pub extend InvocationResult with Eq::{equal, not_equal}
-
-///|
-pub extend InvocationResult with Debug::{to_repr}

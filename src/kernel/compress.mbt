@@ -18,17 +18,6 @@ pub(all) struct ModelCallResult {
 }
 
 ///|
-pub extend ModelCallResult with Eq::{not_equal, equal}
-
-///|
-pub extend ModelCallResult with Show::{to_string, output}
-
-///|
-pub impl Show for ModelCallResult with fn to_string(self : ModelCallResult) -> String {
-  "ModelCallResult(processed=\{self.processed_messages.length()} msgs)"
-}
-
-///|
 /// How posoco applies the result of `ModelPort::compact`.
 #derive(Eq)
 pub(all) enum CompactMode {
@@ -39,10 +28,7 @@ pub(all) enum CompactMode {
 }
 
 ///|
-pub extend CompactMode with Eq::{not_equal, equal}
-
-///|
-pub extend CompactMode with Show::{to_string, output}
+pub extend CompactMode with Show::{to_string}
 
 ///|
 pub impl Show for CompactMode with fn to_string(self : CompactMode) -> String {
@@ -61,17 +47,6 @@ pub(all) struct CompactResult {
 }
 
 ///|
-pub extend CompactResult with Eq::{not_equal, equal}
-
-///|
-pub extend CompactResult with Show::{to_string, output}
-
-///|
-pub impl Show for CompactResult with fn to_string(self : CompactResult) -> String {
-  "CompactResult(mode=\{self.mode}, msgs=\{self.compacted_messages.length()})"
-}
-
-///|
 /// What triggered a compact. Advisory — modelport may ignore.
 #derive(Eq, Debug)
 pub(all) enum CompactTrigger {
@@ -80,13 +55,7 @@ pub(all) enum CompactTrigger {
 }
 
 ///|
-pub extend CompactTrigger with Eq::{not_equal, equal}
-
-///|
-pub extend CompactTrigger with Debug::{to_repr}
-
-///|
-pub extend CompactTrigger with Show::{to_string, output}
+pub extend CompactTrigger with Show::{to_string}
 
 ///|
 pub impl Show for CompactTrigger with fn to_string(self : CompactTrigger) -> String {

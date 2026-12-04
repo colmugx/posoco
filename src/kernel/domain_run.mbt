@@ -9,15 +9,6 @@ pub(all) struct RunId {
 }
 
 ///|
-pub extend RunId with Eq::{not_equal, equal}
-
-///|
-pub extend RunId with Hash::{hash, hash_combine}
-
-///|
-pub extend RunId with Debug::{to_repr}
-
-///|
 pub fn RunId::checked(value : String) -> Result[RunId, String] {
   if value == "" {
     Err("RunId must be non-empty")
@@ -27,6 +18,7 @@ pub fn RunId::checked(value : String) -> Result[RunId, String] {
 }
 
 ///|
+#inline
 pub fn RunId::unchecked(value : String) -> RunId {
   { value, }
 }
@@ -34,14 +26,6 @@ pub fn RunId::unchecked(value : String) -> RunId {
 ///|
 pub fn RunId::to_string(self : RunId) -> String {
   self.value
-}
-
-///|
-pub extend RunId with Show::{output}
-
-///|
-pub impl Show for RunId with fn to_string(self : RunId) -> String {
-  "RunId(\{self.value})"
 }
 
 ///|
@@ -54,15 +38,6 @@ pub(all) struct TurnId {
 }
 
 ///|
-pub extend TurnId with Eq::{not_equal, equal}
-
-///|
-pub extend TurnId with Hash::{hash, hash_combine}
-
-///|
-pub extend TurnId with Debug::{to_repr}
-
-///|
 pub fn TurnId::checked(value : String) -> Result[TurnId, String] {
   if value == "" {
     Err("TurnId must be non-empty")
@@ -72,20 +47,13 @@ pub fn TurnId::checked(value : String) -> Result[TurnId, String] {
 }
 
 ///|
+#inline
 pub fn TurnId::unchecked(value : String) -> TurnId {
   { value, }
 }
 
 ///|
 pub fn TurnId::to_string(self : TurnId) -> String {
-  self.value
-}
-
-///|
-pub extend TurnId with Show::{output}
-
-///|
-pub impl Show for TurnId with fn to_string(self : TurnId) -> String {
   self.value
 }
 
@@ -99,15 +67,6 @@ pub(all) struct SessionId {
 }
 
 ///|
-pub extend SessionId with Eq::{not_equal, equal}
-
-///|
-pub extend SessionId with Hash::{hash, hash_combine}
-
-///|
-pub extend SessionId with Debug::{to_repr}
-
-///|
 pub fn SessionId::checked(value : String) -> Result[SessionId, String] {
   if value == "" {
     Err("SessionId must be non-empty")
@@ -117,6 +76,7 @@ pub fn SessionId::checked(value : String) -> Result[SessionId, String] {
 }
 
 ///|
+#inline
 pub fn SessionId::unchecked(value : String) -> SessionId {
   { value, }
 }
@@ -136,31 +96,24 @@ pub(all) struct EffectId {
 }
 
 ///|
-pub extend EffectId with Eq::{not_equal, equal}
-
-///|
-pub extend EffectId with Hash::{hash, hash_combine}
-
-///|
-pub extend EffectId with Debug::{to_repr}
-
-///|
 pub fn EffectId::first() -> EffectId {
   { value: 1, }
 }
 
 ///|
+#inline
 pub fn EffectId::next(self : EffectId) -> EffectId {
   { value: @proof_identity.next_monotonic_id(self.value), }
 }
 
 ///|
+#inline
 pub fn EffectId::to_int(self : EffectId) -> Int32 {
   self.value
 }
 
 ///|
-pub extend EffectId with Show::{to_string, output}
+pub extend EffectId with Show::{to_string}
 
 ///|
 pub impl Show for EffectId with fn to_string(self : EffectId) -> String {
@@ -174,23 +127,18 @@ pub(all) struct CatalogVersion {
 }
 
 ///|
-pub extend CatalogVersion with Eq::{not_equal, equal}
-
-///|
-pub extend CatalogVersion with Debug::{to_repr}
-
-///|
 pub fn CatalogVersion::CatalogVersion(value : Int32) -> CatalogVersion {
   { value, }
 }
 
 ///|
+#inline
 pub fn CatalogVersion::to_int(self : CatalogVersion) -> Int32 {
   self.value
 }
 
 ///|
-pub extend CatalogVersion with Show::{to_string, output}
+pub extend CatalogVersion with Show::{to_string}
 
 ///|
 pub impl Show for CatalogVersion with fn to_string(self : CatalogVersion) -> String {
@@ -208,12 +156,6 @@ pub(all) enum CancelReason {
 }
 
 ///|
-pub extend CancelReason with Eq::{not_equal, equal}
-
-///|
-pub extend CancelReason with Debug::{to_repr}
-
-///|
 fn detail_or_empty(detail : String?) -> String {
   match detail {
     Some(s) => s
@@ -222,7 +164,7 @@ fn detail_or_empty(detail : String?) -> String {
 }
 
 ///|
-pub extend CancelReason with Show::{to_string, output}
+pub extend CancelReason with Show::{to_string}
 
 ///|
 pub impl Show for CancelReason with fn to_string(self : CancelReason) -> String {
@@ -246,25 +188,6 @@ pub(all) enum CancelDisposition {
   NotPropagated
   /// Effect already settled before cancel arrived.
   AlreadySettled
-}
-
-///|
-pub extend CancelDisposition with Eq::{not_equal, equal}
-
-///|
-pub extend CancelDisposition with Debug::{to_repr}
-
-///|
-pub extend CancelDisposition with Show::{to_string, output}
-
-///|
-pub impl Show for CancelDisposition with fn to_string(self : CancelDisposition) -> String {
-  match self {
-    Propagated => "Propagated"
-    Stopped => "Stopped"
-    NotPropagated => "NotPropagated"
-    AlreadySettled => "AlreadySettled"
-  }
 }
 
 ///|
@@ -294,9 +217,3 @@ pub(all) struct InvocationScope {
   effect_id : EffectId?
   pressure : ContextPressure?
 }
-
-///|
-pub extend InvocationScope with Eq::{not_equal, equal}
-
-///|
-pub extend InvocationScope with Debug::{to_repr}

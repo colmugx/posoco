@@ -30,15 +30,6 @@ fn snapshot_log_record(record : @port.LogRecord) -> @port.LogRecord {
 }
 
 ///|
-pub async fn RecordingLogPort::write_direct(
-  self : RecordingLogPort,
-  record : @port.LogRecord,
-  durability : @port.LogDurability,
-) -> Unit raise @error.LogError {
-  (self as &@port.LogPort).write(record, durability)
-}
-
-///|
 pub extend RecordingLogPort with @port.LogPort::{write, flush}
 
 ///|
