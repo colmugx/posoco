@@ -104,16 +104,15 @@ fn reduce_suspended(
 ) -> ReduceOutput raise KernelError {
   match input {
     Resume(_) => {
-      let resumed : KernelEvent = RunResumed(
-        model_step_id=state.current_model_step_id(),
-      )
+      let next_step_id = state.current_model_step_id().next()
+      let resumed : KernelEvent = RunResumed(model_step_id=next_step_id)
       let next_state = state.transition(
         phase=ReadyForModel,
         transcript=state.transcript(),
         pending_effects=[],
         next_event_sequence=next_seq(state),
         next_effect_id=state.next_effect_id(),
-        current_model_step_id=state.current_model_step_id(),
+        current_model_step_id=next_step_id,
         catalog_version=None,
         budget_consumed=state.budget_consumed(),
         outcome=None,
@@ -404,12 +403,17 @@ fn reduce_terminal_cancel(
   state : RunState,
   reason : CancelReason,
 ) -> ReduceOutput raise KernelError {
-  let (fact_state, _markers) = reduce_cancel_tool_facts(state)
+  let (fact_state, markers) = reduce_cancel_tool_facts(state)
+  let events : Array[KernelEvent] = []
+  for marker in markers {
+    events.push(marker)
+  }
+  events.push(RunCancelled(reason~))
   let terminal_state = fact_state.transition(
     phase=Terminal,
     transcript=fact_state.transcript(),
     pending_effects=[],
-    next_event_sequence=next_seq(state),
+    next_event_sequence=advance_seq_by(state, events.length()),
     next_effect_id=state.next_effect_id(),
     current_model_step_id=state.current_model_step_id(),
     catalog_version=None,
@@ -419,7 +423,7 @@ fn reduce_terminal_cancel(
     tool_call_positions=Map::from_array([]),
     suspension_requirement=None,
   )
-  reduce_output(terminal_state, [], [RunCancelled(reason~)])
+  reduce_output(terminal_state, [], events)
 }
 
 ///|

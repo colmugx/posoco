@@ -35,7 +35,7 @@ fn ToolRevocationFacts::generation(self : ToolRevocationFacts) -> Int32 {
 }
 
 ///|
-pub async fn ToolRevocationFacts::wait_change(
+async fn ToolRevocationFacts::wait_change(
   self : ToolRevocationFacts,
   seen : Int32,
 ) -> Int32 {

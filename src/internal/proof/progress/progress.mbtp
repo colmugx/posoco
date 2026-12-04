@@ -2,3 +2,12 @@
 predicate cursor_inv(s : CursorState) {
   s.cursor >= 0
 }
+
+///|
+predicate window_bounded(pending : Int32, settled : Int32, max_pending : Int32, window_cap : Int32) {
+  0 <= pending &&
+  pending <= max_pending &&
+  0 <= settled &&
+  max_pending <= window_cap &&
+  pending + settled <= window_cap
+}

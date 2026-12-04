@@ -16,9 +16,9 @@ pub fn declare_tool_child(
       "AwaitingTools", "child parent is not pending",
     )
   }
-  let (root_id, depth) = match parent.parent {
-    None => (parent_id, 1)
-    Some((_, root, parent_depth)) => (root, parent_depth + 1)
+  let (root_id, parent_depth, depth) = match parent.parent {
+    None => (parent_id, 0, 1)
+    Some((_, root, pd)) => (root, pd, saturating_add_nonneg(pd, 1))
   }
   let effect_id = state.next_effect_id()
   let call : @kernel.ToolCall = {
@@ -42,7 +42,8 @@ pub fn declare_tool_child(
   let effect = ExecuteTool(effect_id~, payload~)
   let mut rejection = validate_tool_child(catalog, parent, call, allowed_owners)
   if rejection is None {
-    if max_depth is Some(limit) && depth > limit {
+    if max_depth is Some(limit) &&
+      (limit < 0 || !@proof_child.child_depth_allowed(parent_depth, limit)) {
       rejection = Some(
         NotExecuted(reason=InvocationLimit, original_call_id=call.call_id),
       )
@@ -56,7 +57,7 @@ pub fn declare_tool_child(
   let consumed = if rejection is None {
     {
       ..state.budget_consumed(),
-      tool_calls: state.budget_consumed().tool_calls + 1,
+      tool_calls: saturating_add_nonneg(state.budget_consumed().tool_calls, 1),
     }
   } else {
     state.budget_consumed()

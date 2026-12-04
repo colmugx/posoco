@@ -6,6 +6,8 @@ pub fn advance_one_if_clean(CursorState) -> CursorState
 
 pub fn cursor_init() -> CursorState
 
+pub fn evict_settled_to_window(Int32, Int32, Int32, Int32) -> Int32
+
 pub fn mark_clean(CursorState) -> CursorState
 
 pub fn mark_dirty(CursorState) -> CursorState

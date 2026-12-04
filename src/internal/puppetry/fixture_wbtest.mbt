@@ -361,7 +361,7 @@ async test "puppet/C-NEGATIVE-USAGE-FAILS-BEFORE-MODEL-COMPLETED" {
     fixture_config(host, fixture_empty_catalog(), journal, [], []),
   )
   assert_true(fixture_prompt(puppet, "negative_usage") is Accepted(_))
-  match puppet.wait_idle() {
+  match puppet.config.mailbox.wait_idle() {
     Terminal(outcome=Failed(reason=ModelParseFailure(detail~))) =>
       assert_true(detail.contains("model usage validation failed"))
     status =>
@@ -398,7 +398,7 @@ async test "puppet/C-INVALID-STREAM-CHUNK-NOT-BROADCAST" {
   )
   assert_true(fixture_prompt(puppet, "invalid_stream") is Accepted(_))
   assert_eq(seen.length(), 0)
-  match puppet.wait_idle() {
+  match puppet.config.mailbox.wait_idle() {
     Terminal(outcome=Failed(reason=ModelParseFailure(detail~))) =>
       assert_true(detail.contains("stream chunk validation failed"))
     status =>
@@ -492,7 +492,7 @@ async test "puppet/C-INVALID-STREAM-CHUNK-RETURNED-RATE-LIMITED-PRIMARY" {
     fixture_prompt(puppet, "invalid_stream_returned_rate_limit") is Accepted(_),
   )
   assert_eq(seen.length(), 0)
-  match puppet.wait_idle() {
+  match puppet.config.mailbox.wait_idle() {
     Terminal(
       outcome=Failed(
         reason=ModelQuotaExhausted(detail~, reset_at_ms~, provider_code~),
@@ -527,7 +527,7 @@ async test "puppet/C-MISSING-OWNER-IS-INVARIANT" {
     fixture_config(host, fixture_tool_catalog("echo"), journal, [], []),
   )
   assert_true(fixture_prompt(puppet, "missing_owner") is Accepted(_))
-  match puppet.wait_idle() {
+  match puppet.config.mailbox.wait_idle() {
     Terminal(
       outcome=Failed(reason=InvariantViolation(category=MissingOwner(..))),
     ) => ()

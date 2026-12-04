@@ -20,11 +20,6 @@ pub fn CommandId::to_string(self : CommandId) -> String {
 }
 
 ///|
-pub impl Show for CommandId with fn to_string(self : CommandId) -> String {
-  self.value
-}
-
-///|
 /// How a mailbox consumes its queue at a single safe point.
 #derive(Eq, Debug)
 pub(all) enum QueuePolicy {
@@ -34,17 +29,6 @@ pub(all) enum QueuePolicy {
   /// Consume exactly one command per safe point (e.g. one follow-up per
   /// turn boundary).
   OneAtATime
-}
-
-///|
-pub extend QueuePolicy with Show::{to_string}
-
-///|
-pub impl Show for QueuePolicy with fn to_string(self : QueuePolicy) -> String {
-  match self {
-    All => "All"
-    OneAtATime => "OneAtATime"
-  }
 }
 
 ///|
@@ -134,22 +118,6 @@ pub(all) enum EnqueueResult {
   /// Abort command that arrived after the run was already terminal OR
   /// after a previous abort already fired.
   AbortAlreadyRequested(command_id~ : CommandId)
-}
-
-///|
-pub extend EnqueueResult with Show::{to_string}
-
-///|
-pub impl Show for EnqueueResult with fn to_string(self : EnqueueResult) -> String {
-  match self {
-    Accepted(command_id~) => "Accepted(\{command_id.to_string()})"
-    RejectedStale(command_id~, reason~) =>
-      "RejectedStale(\{command_id.to_string()}, \{reason})"
-    RejectedQueueFull(command_id~, depth~) =>
-      "RejectedQueueFull(\{command_id.to_string()}, depth=\{depth})"
-    AbortAlreadyRequested(command_id~) =>
-      "AbortAlreadyRequested(\{command_id.to_string()})"
-  }
 }
 
 ///|

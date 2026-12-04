@@ -73,7 +73,6 @@ pub(all) struct CommandId {
 }
 pub fn CommandId::to_string(Self) -> String
 pub fn CommandId::unchecked(String) -> Self
-pub impl Show for CommandId
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CompactCommand {
@@ -140,8 +139,6 @@ pub(all) enum EnqueueResult {
   RejectedQueueFull(command_id~ : CommandId, depth~ : Int32)
   AbortAlreadyRequested(command_id~ : CommandId)
 }
-pub fn EnqueueResult::to_string(Self) -> String
-pub impl Show for EnqueueResult
 
 pub struct EventDispatcher {
   subscribers : Array[&EventSubscriber]
@@ -166,9 +163,7 @@ pub(all) struct EventEnvelope {
 pub fn EventEnvelope::event(Self) -> @kernel_exec.KernelEvent
 pub fn EventEnvelope::run_id(Self) -> @kernel.RunId
 pub fn EventEnvelope::session_id(Self) -> @kernel.SessionId
-pub fn EventEnvelope::to_string(Self) -> String
 pub fn EventEnvelope::turn_id(Self) -> @kernel.TurnId
-pub impl Show for EventEnvelope
 
 pub struct FailOnNthJournal {
   inner : InMemoryJournal
@@ -236,8 +231,6 @@ pub(all) struct JournalEntryIdentity {
   entry_seq : Int32
   kind : SavepointKind
 }
-pub fn JournalEntryIdentity::to_string(Self) -> String
-pub impl Show for JournalEntryIdentity
 
 #derive(Eq, @debug.Debug)
 pub(all) struct MessageAddress {
@@ -281,8 +274,6 @@ pub(all) struct OperationLease {
   run_id : @kernel.RunId
   turn_id : @kernel.TurnId
 }
-pub fn OperationLease::to_string(Self) -> String
-pub impl Show for OperationLease
 
 pub struct PhaseGate {
   phase : PuppetPhase
@@ -354,7 +345,6 @@ pub fn Puppet::set_core_fact_observer(Self, ((CoreFactCommit) -> Unit)?) -> Unit
 pub fn Puppet::set_source_observer(Self, ((@kernel.RunId, String, Array[@kernel.Message], Int32) -> Unit)?) -> Unit
 pub fn Puppet::set_step_context_source(Self, (() -> Bool, () -> StepContext?)?) -> Unit
 pub fn Puppet::shutdown(Self) -> Unit raise PuppetError
-pub async fn Puppet::wait_idle(Self) -> QuiescentStatus
 
 pub(all) struct PuppetConfig {
   host : &@kernel_exec.HostRuntime
@@ -388,8 +378,6 @@ pub(all) enum QueuePolicy {
   All
   OneAtATime
 }
-pub fn QueuePolicy::to_string(Self) -> String
-pub impl Show for QueuePolicy
 
 pub(all) struct QueuedMessage {
   command_id : CommandId
@@ -468,7 +456,6 @@ pub struct ToolRevocationFacts {
 pub fn ToolRevocationFacts::ToolRevocationFacts() -> Self
 pub fn ToolRevocationFacts::add(Self, Array[String]) -> Unit
 pub fn ToolRevocationFacts::reset(Self) -> Unit
-pub async fn ToolRevocationFacts::wait_change(Self, Int32) -> Int32
 
 #derive(Eq, @debug.Debug)
 pub struct TurnSnapshot {
@@ -484,8 +471,6 @@ pub struct TurnSnapshot {
   subscriber_provenance : Array[String]
   fingerprint : String
 }
-pub fn TurnSnapshot::to_string(Self) -> String
-pub impl Show for TurnSnapshot
 
 #derive(Eq, @debug.Debug)
 pub(all) struct TurnSnapshotInput {

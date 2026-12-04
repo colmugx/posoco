@@ -66,14 +66,6 @@ pub(all) struct OperationLease {
 }
 
 ///|
-pub extend OperationLease with Show::{to_string}
-
-///|
-pub impl Show for OperationLease with fn to_string(self : OperationLease) -> String {
-  "OperationLease(op=\{self.operation_id}, phase=\{self.acquired_phase.to_string()}, run=\{self.run_id.to_string()}, turn=\{self.turn_id.to_string()})"
-}
-
-///|
 fn OperationLease::operation_id(self : OperationLease) -> String {
   self.operation_id
 }

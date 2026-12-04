@@ -191,16 +191,12 @@ fn to_proof_phase(phase : Phase) -> @proof_phase.Phase {
 }
 
 ///|
-fn RunState::validate(self : RunState) -> RunState raise KernelError {
-  let pending_model = count_call_model(self.pending_effects)
-  let pending_tools = count_execute_tool(self.pending_effects)
-  if self.pending_effects.length() != pending_model + pending_tools {
-    raise constructor_illegal_phase(
-      self.phase.to_string(),
-      "unexpected non-model/non-tool pending effect",
-    )
-  }
-  let proof_state : @proof_phase.PhaseState = {
+fn RunState::to_proof_state(
+  self : RunState,
+  pending_model : Int32,
+  pending_tools : Int32,
+) -> @proof_phase.PhaseState {
+  {
     phase: to_proof_phase(self.phase),
     pending_model,
     pending_tools,
@@ -213,11 +209,42 @@ fn RunState::validate(self : RunState) -> RunState raise KernelError {
     },
     event_seq: self.next_event_sequence.to_int(),
   }
+}
+
+///|
+fn RunState::validate(
+  self : RunState,
+  prev~ : RunState? = None,
+) -> RunState raise KernelError {
+  let pending_model = count_call_model(self.pending_effects)
+  let pending_tools = count_execute_tool(self.pending_effects)
+  if self.pending_effects.length() != pending_model + pending_tools {
+    raise constructor_illegal_phase(
+      self.phase.to_string(),
+      "unexpected non-model/non-tool pending effect",
+    )
+  }
+  let proof_state = self.to_proof_state(pending_model, pending_tools)
   if !@proof_phase.check_phase_inv(proof_state) {
     raise constructor_illegal_phase(
       self.phase.to_string(),
       "phase invariant violated (pending_model=\{pending_model}, pending_tools=\{pending_tools})",
     )
+  }
+  match prev {
+    Some(p) => {
+      let prev_proof = p.to_proof_state(
+        count_call_model(p.pending_effects),
+        count_execute_tool(p.pending_effects),
+      )
+      if !@proof_phase.check_transition_monotone(prev_proof, proof_state) {
+        raise constructor_illegal_phase(
+          self.phase.to_string(),
+          "transition monotonicity invariant violated",
+        )
+      }
+    }
+    None => ()
   }
   self
 }
@@ -260,11 +287,13 @@ fn RunState::session_id(self : RunState) -> SessionId {
 }
 
 ///|
+#inline
 pub fn RunState::phase(self : RunState) -> Phase {
   self.phase
 }
 
 ///|
+#inline
 pub fn RunState::transcript(self : RunState) -> @kernel.Transcript {
   self.transcript
 }
@@ -282,31 +311,37 @@ fn RunState::tool_results_snapshot(
 }
 
 ///|
+#inline
 pub fn RunState::next_event_sequence(self : RunState) -> EventSequence {
   self.next_event_sequence
 }
 
 ///|
+#inline
 pub fn RunState::next_effect_id(self : RunState) -> EffectId {
   self.next_effect_id
 }
 
 ///|
+#inline
 pub fn RunState::current_model_step_id(self : RunState) -> ModelStepId {
   self.current_model_step_id
 }
 
 ///|
+#inline
 pub fn RunState::catalog_version(self : RunState) -> CatalogVersion {
   self.catalog_version
 }
 
 ///|
+#inline
 pub fn RunState::budget_consumed(self : RunState) -> BudgetConsumed {
   self.budget_consumed
 }
 
 ///|
+#inline
 pub fn RunState::outcome(self : RunState) -> RunOutcome? {
   self.outcome
 }
@@ -321,19 +356,6 @@ pub fn RunState::suspension_requirement(
 ///|
 fn RunState::budget(self : RunState) -> Budget {
   self.budget
-}
-
-///|
-pub impl Show for RunState with fn to_string(self : RunState) -> String {
-  let outcome_str = match self.outcome {
-    Some(o) => o.to_string()
-    None => "None"
-  }
-  let req_str = match self.suspension_requirement {
-    Some(r) => r.kind
-    None => "None"
-  }
-  "RunState(run=\{self.run_id.to_string()}, phase=\{self.phase.to_string()}, messages=\{self.transcript.length()}, pending=\{self.pending_effects.length()}, seq=\{self.next_event_sequence.to_int()}, outcome=\{outcome_str}, suspended_req=\{req_str})"
 }
 
 ///|
@@ -371,7 +393,7 @@ pub fn RunState::transition(
     completed_tool_results~,
     tool_call_positions~,
     suspension_requirement~,
-  ).validate()
+  ).validate(prev=Some(self))
 }
 
 ///|
