@@ -451,3 +451,61 @@ pub fn step_phase(
     Suspended => step_suspended(state, input)
   }
 }
+
+///|
+pub fn is_ready_phase(
+  p : Phase,
+) -> Bool where {
+  proof_ensure: result => result == is_ready(p),
+} {
+  match p {
+    ReadyForModel => true
+    _ => false
+  }
+}
+
+///|
+pub fn is_terminal_phase(
+  p : Phase,
+) -> Bool where {
+  proof_ensure: result => result == is_terminal(p),
+} {
+  match p {
+    Terminal => true
+    _ => false
+  }
+}
+
+///|
+pub fn check_transition_monotone(
+  prev : PhaseState,
+  next : PhaseState,
+) -> Bool where {
+  proof_ensure: result => result == transition_monotone(prev, next),
+} {
+  let prev_ready = is_ready_phase(prev.phase)
+  let next_ready = is_ready_phase(next.phase)
+  let prev_terminal = is_terminal_phase(prev.phase)
+  let next_terminal = is_terminal_phase(next.phase)
+  let step_monotone = if !prev_ready && next_ready {
+    next.model_step_id > prev.model_step_id
+  } else {
+    true
+  }
+  let term_ok = if prev_terminal { next_terminal } else { true }
+  let seq_ok = next.event_seq >= prev.event_seq
+  let id_ok = next.model_step_id >= prev.model_step_id
+  if seq_ok {
+    if id_ok {
+      if step_monotone {
+        term_ok
+      } else {
+        false
+      }
+    } else {
+      false
+    }
+  } else {
+    false
+  }
+}

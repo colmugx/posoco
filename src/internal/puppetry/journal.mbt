@@ -45,16 +45,6 @@ pub(all) struct JournalEntryIdentity {
 }
 
 ///|
-pub extend JournalEntryIdentity with Show::{to_string}
-
-///|
-pub impl Show for JournalEntryIdentity with fn to_string(
-  self : JournalEntryIdentity,
-) -> String {
-  "EntryId(run=\{self.run_id.to_string()}, sp=\{self.savepoint_id}, seq=\{self.entry_seq}, kind=\{self.kind.to_string()})"
-}
-
-///|
 /// A single journal entry. Carries identity + a redacted summary string +
 /// an opaque canonical payload (Json). The journal never interprets the
 #derive(Eq, Debug)

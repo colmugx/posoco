@@ -58,6 +58,3 @@ pub extend SavepointKind with Show::{to_string}
 
 ///|
 pub extend SubscriberError with Show::{to_string}
-
-///|
-pub extend TurnSnapshot with Show::{to_string}

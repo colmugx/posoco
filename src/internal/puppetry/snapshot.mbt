@@ -242,30 +242,3 @@ fn TurnSnapshot::compact_threshold(self : TurnSnapshot) -> Double {
 ///|
 /// Redacted single-line view for logs and diagnostics. Excludes:
 /// - tool arguments / call_options payload (may contain secrets)
-fn TurnSnapshot::to_redacted_string(self : TurnSnapshot) -> String {
-  let names : Array[String] = []
-  for def in self.tool_definitions {
-    names.push(def.name.to_string())
-  }
-  let limits = self.policy.budget
-  "TurnSnapshot(run=\{self.run_id.to_string()}, turn=\{self.turn_id.to_string()}, session=\{self.session_id.to_string()}, catalog=\{self.catalog_version.to_int()}, model=\{self.policy.model_id}, tools=[\{names.join(",")}], budget=(steps=\{opt_to_str(limits.max_model_steps)},rounds=\{opt_to_str(limits.max_tool_rounds)},calls=\{opt_to_str(limits.max_tool_calls)},tokens=\{opt_to_str(limits.max_total_tokens)}), deadline=\{opt_to_str(self.deadline)}, fp=\{fp_prefix(self.fingerprint)})"
-}
-
-///|
-fn fp_prefix(s : String) -> String {
-  let chars : Array[Char] = []
-  let mut n = 0
-  for c in s {
-    if n >= 8 {
-      break
-    }
-    chars.push(c)
-    n = n + 1
-  }
-  String::from_array(chars)
-}
-
-///|
-pub impl Show for TurnSnapshot with fn to_string(self : TurnSnapshot) -> String {
-  self.to_redacted_string()
-}

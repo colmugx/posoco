@@ -54,14 +54,6 @@ fn EventEnvelope::EventEnvelope(
 }
 
 ///|
-pub extend EventEnvelope with Show::{to_string}
-
-///|
-pub impl Show for EventEnvelope with fn to_string(self : EventEnvelope) -> String {
-  "EventEnvelope(run=\{self.run_id.to_string()}, turn=\{self.turn_id.to_string()}, seq=\{self.seq}, rev=\{self.committed_revision}, \{self.event.to_string()})"
-}
-
-///|
 /// Port: post-commit event subscriber. Receives one envelope at a time,
 /// in strict seq order, after the journal barrier succeeds.
 pub(open) trait EventSubscriber {

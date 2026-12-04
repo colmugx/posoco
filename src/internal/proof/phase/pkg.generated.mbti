@@ -4,6 +4,12 @@ package "colmugx/posoco/internal/proof/phase"
 // Values
 pub fn check_phase_inv(PhaseState) -> Bool
 
+pub fn check_transition_monotone(PhaseState, PhaseState) -> Bool
+
+pub fn is_ready_phase(Phase) -> Bool
+
+pub fn is_terminal_phase(Phase) -> Bool
+
 pub fn phase_initial() -> PhaseState
 
 pub fn step_phase(PhaseState, TransitionKind) -> StepResult

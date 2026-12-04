@@ -136,14 +136,6 @@ pub async fn Puppet::prompt(
 }
 
 ///|
-/// Wait until the Puppet reaches a quiescent status. Returns Idle,
-/// Suspended, Terminal, or Shutdown (typed, distinct). Implemented via
-/// `@cond_var.Cond::wait` — NOT polling.
-pub async fn Puppet::wait_idle(self : Puppet) -> QuiescentStatus {
-  self.mailbox.wait_idle()
-}
-
-///|
 
 ///|
 async fn Puppet::fire_post_event_hooks(

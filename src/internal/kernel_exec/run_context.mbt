@@ -160,15 +160,6 @@ pub enum BudgetState {
 }
 
 ///|
-pub impl Show for BudgetState with fn to_string(self : BudgetState) -> String {
-  match self {
-    WithinBudget => "WithinBudget"
-    Exceeded(d) => "Exceeded(\{d.to_string()})"
-    UnknownUsage(d) => "UnknownUsage(\{d.to_string()})"
-  }
-}
-
-///|
 #derive(Eq, Debug)
 pub(all) enum BudgetDimension {
   ModelSteps

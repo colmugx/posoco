@@ -15,21 +15,6 @@ pub(all) suberror SchedulingError {
 }
 
 ///|
-pub extend SchedulingError with Show::{to_string}
-
-///|
-pub impl Show for SchedulingError with fn to_string(self : SchedulingError) -> String {
-  match self {
-    DuplicateCallId(call_id~) =>
-      "SchedulingError::DuplicateCallId(\{call_id.to_string()})"
-    UnknownToolReachedScheduler(call_id~, name~) =>
-      "SchedulingError::UnknownToolReachedScheduler(call=\{call_id.to_string()}, name=\{name.to_string()})"
-    StaleSnapshotVersion(expected~, actual~) =>
-      "SchedulingError::StaleSnapshotVersion(expected=\{expected.to_int()}, actual=\{actual.to_int()})"
-  }
-}
-
-///|
 /// A single wave of tool calls that MAY execute in parallel. Wave membership
 /// is determined by the execution policies of adjacent calls; executor is
 #derive(Eq, Debug)
@@ -38,11 +23,6 @@ pub(all) struct ExecutionWave {
   calls : Array[@kernel.ToolCall]
   /// Policies for diagnostics; not used for ordering at execution time.
   policies : Array[@kernel.ExecutionPolicy]
-}
-
-///|
-pub impl Show for ExecutionWave with fn to_string(self : ExecutionWave) -> String {
-  "Wave([\{self.calls.map(fn(c) { c.call_id.to_string() }).join(", ")}])"
 }
 
 ///|
@@ -61,14 +41,6 @@ pub(all) struct ExecutionPlan {
 ///|
 pub fn ExecutionPlan::waves(self : ExecutionPlan) -> Array[ExecutionWave] {
   self.waves.copy()
-}
-
-///|
-pub extend ExecutionPlan with Show::{to_string}
-
-///|
-pub impl Show for ExecutionPlan with fn to_string(self : ExecutionPlan) -> String {
-  "ExecutionPlan(\{self.waves.map(fn(w) { w.to_string() }).join(", ")})"
 }
 
 ///|

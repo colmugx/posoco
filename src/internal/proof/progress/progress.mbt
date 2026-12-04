@@ -73,3 +73,28 @@ pub fn mark_clean(
 } {
   { cursor: state.cursor, dirty: false, }
 }
+
+///|
+pub fn evict_settled_to_window(
+  pending : Int32,
+  settled : Int32,
+  max_pending : Int32,
+  window_cap : Int32,
+) -> Int32 where {
+  proof_require: 0 <= pending &&
+  pending <= max_pending &&
+  0 <= settled &&
+  max_pending <= window_cap,
+  proof_ensure: kept_settled => {
+    0 <= kept_settled &&
+    kept_settled <= settled &&
+    window_bounded(pending, kept_settled, max_pending, window_cap)
+  },
+} {
+  let max_settled = window_cap - pending
+  if settled > max_settled {
+    max_settled
+  } else {
+    settled
+  }
+}

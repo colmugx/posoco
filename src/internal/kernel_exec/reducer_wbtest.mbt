@@ -469,3 +469,70 @@ test "C-TOOL-WAVE-OUT-OF-ORDER: reverse completions preserve source order" {
 /// surface the rejected call as one dedicated `ToolCallsPreRejected` event
 /// BEFORE the effect-only batch-start, and the wave commit must not duplicate
 /// the already-committed rejected tool message.
+
+///|
+test "counterexample/resume_from_suspended_enforces_ready_step_monotone" {
+  let catalog = make_catalog_v1()
+  let s0 = fresh_state()
+  let s1 = reduce(s0, catalog, start_input()).next_state
+  let s2 = run_model_step(s1, catalog, Json::null()).next_state
+  let s3 = reduce(
+      s2,
+      catalog,
+      SuspendRequested(payload={
+        requirement: { kind: "approval", payload: Json::null(), },
+      }),
+    ).next_state
+  assert_eq(s3.phase(), Suspended)
+  assert_eq(s3.current_model_step_id().to_int(), 1)
+  // Attempting a non-monotone Suspended -> ReadyForModel transition directly
+  // is rejected by @proof_phase.check_transition_monotone.
+  let bad : Result[RunState, KernelError] = Ok(
+    s3.transition(
+      phase=ReadyForModel,
+      transcript=s3.transcript(),
+      pending_effects=[],
+      next_event_sequence=s3.next_event_sequence().next(),
+      next_effect_id=s3.next_effect_id(),
+      current_model_step_id=s3.current_model_step_id(),
+      catalog_version=None,
+      budget_consumed=s3.budget_consumed(),
+      outcome=None,
+      suspension_requirement=None,
+    ),
+  ) catch {
+    err => Err(err)
+  }
+  assert_true(bad is Err(ConstructorInvariant(..)))
+  // Proper Resume increments current_model_step_id to 2.
+  let resumed = reduce(s3, catalog, Resume(payload={ payload: Json::null(), }))
+  assert_eq(resumed.next_state.phase(), ReadyForModel)
+  assert_eq(resumed.next_state.current_model_step_id().to_int(), 2)
+}
+
+///|
+test "counterexample/terminal_cancel_preserves_pending_tool_markers" {
+  let catalog = make_catalog_v1()
+  let s0 = fresh_state()
+  let s1 = reduce(s0, catalog, start_input()).next_state
+  let s2 = run_model_step(s1, catalog, Json::null()).next_state
+  let args = Json::object(Map::from_array([("path", Json::string("/tmp/a"))]))
+  let completion = make_completion_with_tool_call("c_ce2", "read", args)
+  let s3 = reduce(
+      s2,
+      catalog,
+      ModelCompleted(payload={
+        effect_id: EffectId::first(),
+        model_step_id: ModelStepId::first(),
+        completion,
+        processed_messages: s2.transcript().messages_snapshot(),
+      }),
+    ).next_state
+  assert_eq(s3.phase(), AwaitingTools)
+  let seq_before = s3.next_event_sequence().to_int()
+  let out = reduce_terminal_cancel(s3, HostRequested(detail=Some("stop")))
+  assert_eq(out.next_state.phase(), Terminal)
+  // 1 ToolCompleted cancellation marker + 1 RunCancelled = 2 events.
+  assert_eq(out.events.length(), 2)
+  assert_eq(out.next_state.next_event_sequence().to_int(), seq_before + 2)
+}

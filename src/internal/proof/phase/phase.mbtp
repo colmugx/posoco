@@ -150,3 +150,11 @@ predicate step_post(prev : PhaseState, res : StepResult) {
   exactly_one_terminal_event(prev, res) &&
   ready_step_monotone(prev, res.state)
 }
+
+///|
+predicate transition_monotone(prev : PhaseState, next : PhaseState) {
+  next.event_seq >= prev.event_seq &&
+  next.model_step_id >= prev.model_step_id &&
+  ready_step_monotone(prev, next) &&
+  (if is_terminal(prev.phase) { is_terminal(next.phase) } else { true })
+}
