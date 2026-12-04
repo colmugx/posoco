@@ -16,12 +16,6 @@ pub(all) extenum @events.Event += {
 }
 
 ///|
-pub extend SprintEvent with Eq::{not_equal, equal}
-
-///|
-pub extend SprintEvent with Debug::{to_repr}
-
-///|
 /// Producer-side publish helper. The runtime tags the event with the
 /// namespace bound to the capability, so this package cannot choose or forge
 /// one.
@@ -39,16 +33,5 @@ pub fn SprintEvent::describe(self : SprintEvent) -> String {
     Started(sprint) => "started #\{sprint}"
     Blocked(reason~) => "blocked: " + reason
     Finished => "finished"
-  }
-}
-
-///|
-/// Consumer-side projection: recover the community payload from a delivered
-/// envelope. The wildcard absorbs constructors declared by other packages;
-/// `SprintEvent` below it matches exhaustively.
-pub fn sprint_of(envelope : @events.EventEnvelope) -> SprintEvent? {
-  match envelope.event {
-    SprintChanged(event) => Some(event)
-    _ => None
   }
 }

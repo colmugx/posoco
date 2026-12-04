@@ -155,12 +155,6 @@ pub fn UiRuntime::UiRuntime() -> UiRuntime {
 }
 
 ///|
-/// Runtime generation carried by every ref and cursor it issues.
-pub fn UiRuntime::generation(self : UiRuntime) -> Int32 {
-  self.generation
-}
-
-///|
 /// Build the owner-bound resource capability for one manifest id. This is the
 /// composition-delivered capability: it owns `OwnerBound` resources and can
 pub fn UiRuntime::capability(
@@ -215,11 +209,6 @@ pub fn UiRuntime::close(self : UiRuntime) -> Unit {
   self.host_epoch = self.host_epoch + 1
   self.settle_all_interactions_closed()
   self.drop_all_subscribers()
-}
-
-///|
-pub fn UiRuntime::is_closed(self : UiRuntime) -> Bool {
-  self.closed
 }
 
 ///|

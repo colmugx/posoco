@@ -10,7 +10,6 @@ pub struct SessionProgress {
   // private fields
 }
 pub fn SessionProgress::SessionProgress() -> Self
-pub fn SessionProgress::advance_one(Self, String) -> Unit
 pub fn SessionProgress::cursor(Self, String) -> Int32?
 pub fn SessionProgress::cursor_or_zero(Self, String) -> Int32
 pub fn SessionProgress::is_dirty(Self, String) -> Bool

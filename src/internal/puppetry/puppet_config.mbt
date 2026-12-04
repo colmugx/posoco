@@ -219,23 +219,6 @@ pub fn Puppet::replace_catalog(
 }
 
 ///|
-pub fn Puppet::phase(self : Puppet) -> PuppetPhase {
-  self.phase_gate.phase()
-}
-
-///|
-/// Borrow the Puppet's mailbox so callers can enqueue
-/// fork/compact/steer/abort commands for the pump's safe points.
-pub fn Puppet::mailbox(self : Puppet) -> &Mailbox {
-  self.mailbox
-}
-
-///|
-pub fn Puppet::is_quiescent(self : Puppet) -> Bool {
-  self.phase_gate.is_quiescent()
-}
-
-///|
 /// Shut the pump down. Idempotent.
 pub fn Puppet::shutdown(self : Puppet) -> Unit raise PuppetError {
   if self.phase_gate.phase() == Shutdown {

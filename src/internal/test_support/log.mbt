@@ -6,12 +6,6 @@ pub(all) struct RecordedLogWrite {
 }
 
 ///|
-pub extend RecordedLogWrite with Eq::{not_equal, equal}
-
-///|
-pub extend RecordedLogWrite with Debug::{to_repr}
-
-///|
 pub(all) struct RecordingLogPort {
   writes_ : Array[RecordedLogWrite]
   mut flush_count_ : Int32
@@ -33,20 +27,6 @@ fn snapshot_log_record(record : @port.LogRecord) -> @port.LogRecord {
     scope: record.scope,
     data: @message_snapshot.snapshot_json(record.data),
   }
-}
-
-///|
-pub fn RecordingLogPort::writes(
-  self : RecordingLogPort,
-) -> Array[RecordedLogWrite] {
-  self.writes_.map(fn(write) {
-    { record: snapshot_log_record(write.record), durability: write.durability, }
-  })
-}
-
-///|
-pub fn RecordingLogPort::flush_count(self : RecordingLogPort) -> Int32 {
-  self.flush_count_
 }
 
 ///|

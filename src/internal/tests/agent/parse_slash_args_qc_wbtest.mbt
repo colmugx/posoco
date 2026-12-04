@@ -19,9 +19,6 @@ struct QcSlot {
 }
 
 ///|
-pub extend QcSlot with Debug::{to_repr}
-
-///|
 fn qc_slot(idx : Int32, kind : Int32, val : Int32, flag : Int32) -> QcSlot {
   // 缩水可能产生负种子；归一化到文档声明的非负值域。
   // Int::MIN 取反回绕仍为负，需单独映射。

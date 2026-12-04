@@ -111,18 +111,6 @@ pub fn ScriptedDecisionPort::ScriptedDecisionPort(
 }
 
 ///|
-pub fn ScriptedDecisionPort::call_count(self : ScriptedDecisionPort) -> Int32 {
-  self.received.length()
-}
-
-///|
-pub fn ScriptedDecisionPort::received_requests(
-  self : ScriptedDecisionPort,
-) -> Array[@port.DecisionRequest] {
-  self.received.map(snapshot_decision_request)
-}
-
-///|
 pub extend ScriptedDecisionPort with @port.DecisionPort::{evaluate}
 
 ///|

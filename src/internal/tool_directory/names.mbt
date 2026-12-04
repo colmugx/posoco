@@ -1,5 +1,5 @@
 ///|
-pub fn tool_provenance(tool : @kernel.ToolDef) -> String {
+fn tool_provenance(tool : @kernel.ToolDef) -> String {
   match nonempty_provenance(tool) {
     Some(source) =>
       "ToolDef.provenance='\{@diagnostic.safe_error_label(source)}'"
