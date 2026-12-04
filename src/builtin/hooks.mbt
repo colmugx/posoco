@@ -46,7 +46,7 @@ pub fn SystemPromptHook::SystemPromptHook(
 /// blank line (`\n\n`). A section whose text is only whitespace counts as
 /// empty and is skipped; surviving bodies are never trimmed or reflowed.
 /// The result is empty when the base prompt and every contributor are blank.
-pub fn SystemPromptHook::assemble(self : SystemPromptHook) -> String {
+fn SystemPromptHook::assemble(self : SystemPromptHook) -> String {
   let sections : Array[String] = []
   if self.base_prompt.trim() != "" {
     sections.push(self.base_prompt)

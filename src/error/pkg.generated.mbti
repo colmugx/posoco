@@ -19,8 +19,6 @@ pub(all) suberror AgentError {
   Cancelled(String)
   AutoCompactFailed(String)
 }
-pub fn AgentError::output(Self, &Logger) -> Unit
-pub fn AgentError::to_repr(Self) -> @debug.Repr
 pub fn AgentError::to_string(Self) -> String
 pub impl Show for AgentError
 
@@ -30,9 +28,6 @@ pub(all) suberror CommandError {
   InvalidArgs(reason~ : String)
   ExecutionFailed(String)
 }
-pub fn CommandError::output(Self, &Logger) -> Unit
-pub fn CommandError::to_repr(Self) -> @debug.Repr
-pub fn CommandError::to_string(Self) -> String
 pub impl Show for CommandError
 
 #derive(@debug.Debug)
@@ -49,8 +44,6 @@ pub(all) suberror CompositionError {
   EventSystemAlreadyOwned
   EventSystemClosed
 }
-pub fn CompositionError::output(Self, &Logger) -> Unit
-pub fn CompositionError::to_repr(Self) -> @debug.Repr
 pub fn CompositionError::to_string(Self) -> String
 pub impl Show for CompositionError
 
@@ -63,9 +56,6 @@ pub(all) suberror DecisionError {
   RateLimited(RateLimitInfo)
   TimedOut(timeout_ms~ : Int32)
 }
-pub fn DecisionError::output(Self, &Logger) -> Unit
-pub fn DecisionError::to_repr(Self) -> @debug.Repr
-pub fn DecisionError::to_string(Self) -> String
 pub impl Show for DecisionError
 
 #derive(@debug.Debug)
@@ -75,9 +65,6 @@ pub(all) suberror LogError {
   Flush(String)
   Unavailable(String)
 }
-pub fn LogError::output(Self, &Logger) -> Unit
-pub fn LogError::to_repr(Self) -> @debug.Repr
-pub fn LogError::to_string(Self) -> String
 pub impl Show for LogError
 
 #derive(@debug.Debug)
@@ -87,8 +74,6 @@ pub(all) suberror MemoryError {
   Search(String)
   Delete(String)
 }
-pub fn MemoryError::output(Self, &Logger) -> Unit
-pub fn MemoryError::to_repr(Self) -> @debug.Repr
 pub fn MemoryError::to_string(Self) -> String
 pub impl Show for MemoryError
 
@@ -99,9 +84,6 @@ pub(all) suberror ModelError {
   ResponseParse(String)
   RateLimited(RateLimitInfo)
 }
-pub fn ModelError::output(Self, &Logger) -> Unit
-pub fn ModelError::to_repr(Self) -> @debug.Repr
-pub fn ModelError::to_string(Self) -> String
 pub impl Show for ModelError
 
 #derive(@debug.Debug)
@@ -112,7 +94,6 @@ pub(all) suberror RuntimeError {
   ToolAlreadyRegistered(String)
 }
 pub fn RuntimeError::output(Self, &Logger) -> Unit
-pub fn RuntimeError::to_repr(Self) -> @debug.Repr
 pub fn RuntimeError::to_string(Self) -> String
 pub impl Show for RuntimeError
 
@@ -124,7 +105,6 @@ pub(all) suberror SessionError {
   Unsupported(String)
 }
 pub fn SessionError::output(Self, &Logger) -> Unit
-pub fn SessionError::to_repr(Self) -> @debug.Repr
 pub fn SessionError::to_string(Self) -> String
 pub impl Show for SessionError
 
@@ -135,9 +115,6 @@ pub(all) suberror UiError {
   InvalidRequest(detail~ : String)
   IoFailure(detail~ : String)
 }
-pub fn UiError::output(Self, &Logger) -> Unit
-pub fn UiError::to_repr(Self) -> @debug.Repr
-pub fn UiError::to_string(Self) -> String
 pub impl Show for UiError
 
 // Types and methods
@@ -147,9 +124,6 @@ pub(all) struct RateLimitInfo {
   reset_at_ms : Int64?
   provider_code : String?
 }
-pub fn RateLimitInfo::equal(Self, Self) -> Bool
-pub fn RateLimitInfo::not_equal(Self, Self) -> Bool
-pub fn RateLimitInfo::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

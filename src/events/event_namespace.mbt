@@ -8,9 +8,3 @@ pub(all) enum EventNamespace {
   Posoco
   Extension(String)
 }
-
-///|
-pub extend EventNamespace with Eq::{not_equal, equal}
-
-///|
-pub extend EventNamespace with Debug::{to_repr}

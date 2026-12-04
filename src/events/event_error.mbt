@@ -11,9 +11,3 @@ pub(all) enum EventError {
   /// Only the owning Agent may close a resource after taking ownership.
   Owned
 }
-
-///|
-pub extend EventError with Eq::{not_equal, equal}
-
-///|
-pub extend EventError with Debug::{to_repr}

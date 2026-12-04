@@ -20,12 +20,6 @@ pub(all) struct RateLimitInfo {
 }
 
 ///|
-pub extend RateLimitInfo with Eq::{not_equal, equal}
-
-///|
-pub extend RateLimitInfo with Debug::{to_repr}
-
-///|
 fn bounded_rate_limit_message(message : String) -> String {
   let chars : Array[Char] = []
   let mut truncated = false
@@ -58,12 +52,6 @@ pub(all) suberror ModelError {
   /// decide between waiting for `reset_at_ms` and failing fast.
   RateLimited(RateLimitInfo)
 }
-
-///|
-pub extend ModelError with Debug::{to_repr}
-
-///|
-pub extend ModelError with Show::{to_string, output}
 
 ///|
 pub impl Show for ModelError with fn to_string(self) -> String {
@@ -99,12 +87,6 @@ pub(all) suberror DecisionError {
 }
 
 ///|
-pub extend DecisionError with Show::{to_string, output}
-
-///|
-pub extend DecisionError with Debug::{to_repr}
-
-///|
 pub impl Show for DecisionError with fn to_string(self) -> String {
   match self {
     InvalidRequest(msg) => "DecisionError::InvalidRequest(\{msg})"
@@ -138,12 +120,6 @@ pub(all) suberror LogError {
 }
 
 ///|
-pub extend LogError with Show::{to_string, output}
-
-///|
-pub extend LogError with Debug::{to_repr}
-
-///|
 pub impl Show for LogError with fn to_string(self) -> String {
   match self {
     InvalidRecord(msg) => "LogError::InvalidRecord(\{msg})"
@@ -164,9 +140,6 @@ pub(all) suberror SessionError {
 
 ///|
 pub extend SessionError with Show::{output}
-
-///|
-pub extend SessionError with Debug::{to_repr}
 
 ///|
 pub impl Show for SessionError with fn to_string(self : SessionError) -> String {
@@ -190,9 +163,6 @@ pub(all) suberror RuntimeError {
 
 ///|
 pub extend RuntimeError with Show::{output}
-
-///|
-pub extend RuntimeError with Debug::{to_repr}
 
 ///|
 pub impl Show for RuntimeError with fn to_string(self) -> String {
@@ -225,10 +195,7 @@ pub(all) suberror AgentError {
 }
 
 ///|
-pub extend AgentError with Show::{to_string, output}
-
-///|
-pub extend AgentError with Debug::{to_repr}
+pub extend AgentError with Show::{to_string}
 
 ///|
 pub impl Show for AgentError with fn to_string(self : AgentError) -> String {
@@ -256,10 +223,7 @@ pub(all) suberror MemoryError {
 }
 
 ///|
-pub extend MemoryError with Show::{to_string, output}
-
-///|
-pub extend MemoryError with Debug::{to_repr}
+pub extend MemoryError with Show::{to_string}
 
 ///|
 pub impl Show for MemoryError with fn to_string(self) -> String {
@@ -313,10 +277,7 @@ pub(all) suberror CompositionError {
 }
 
 ///|
-pub extend CompositionError with Show::{to_string, output}
-
-///|
-pub extend CompositionError with Debug::{to_repr}
+pub extend CompositionError with Show::{to_string}
 
 ///|
 pub impl Show for CompositionError with fn to_string(self) -> String {
@@ -362,12 +323,6 @@ pub(all) suberror UiError {
 }
 
 ///|
-pub extend UiError with Show::{to_string, output}
-
-///|
-pub extend UiError with Debug::{to_repr}
-
-///|
 pub impl Show for UiError with fn to_string(self) -> String {
   match self {
     Unsupported(detail~) => "UiError::Unsupported(\{detail})"
@@ -386,12 +341,6 @@ pub(all) suberror CommandError {
   InvalidArgs(reason~ : String)
   ExecutionFailed(String)
 }
-
-///|
-pub extend CommandError with Show::{to_string, output}
-
-///|
-pub extend CommandError with Debug::{to_repr}
 
 ///|
 pub impl Show for CommandError with fn to_string(self) -> String {
