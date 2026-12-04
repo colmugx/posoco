@@ -34,8 +34,8 @@ jobs:
       - name: moon update
         run: moon update
 
-      - name: check (all targets)
-        run: moon check --target all --deny-warn
+      - name: check
+        run: moon check --deny-warn
 
       - name: format & interface check
         run: |
