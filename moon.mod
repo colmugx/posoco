@@ -1,9 +1,9 @@
 name = "colmugx/posoco"
 
-version = "0.27.0"
+version = "0.28.0"
 
 import {
-  "colmugx/fuwaroid@0.4.0",
+  "colmugx/fuwaroid@0.5.0",
   "colmugx/json-schema@0.2.0",
 }
 

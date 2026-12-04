@@ -12,7 +12,7 @@ the core never dictates shape.
 ## Installation
 
 ```bash
-moon add colmugx/posoco@0.27.0
+moon add colmugx/posoco@0.28.0
 ```
 
 Posoco is the runtime; it ships no model and no provider credentials. Three
@@ -279,12 +279,8 @@ No. Model access is the `ModelPort` you inject; providers, OAuth and the
 model-slot router live in
 [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension).
 
-**Can I use Posoco in production?**
-Yes. 0.27.0 is aligned with MoonBit 1.0 and is the version to build on; pin it,
-and read [`CHANGELOG.md`](./CHANGELOG.md) before you upgrade.
-
 **Does Posoco run the agent loop for me?**
-Yes. You implement ports and call `agent.run_turn(message, session_id)`; tool
+Yes. 0.28.0plement ports and call `agent.run_turn(message, session_id)`; tool
 rounds, compaction, cancellation and terminal events are the core's job.
 
 ## Choose Posoco when

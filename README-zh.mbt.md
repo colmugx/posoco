@@ -12,7 +12,7 @@ command、prompt、memory、lifecycle——都通过开放的 port trait 注入�
 ## 安装
 
 ```bash
-moon add colmugx/posoco@0.27.0
+moon add colmugx/posoco@0.28.0
 ```
 
 Posoco 是运行时本身：不附带 model，也不管 provider 凭据。三条路拿到一个能跑的
@@ -248,10 +248,6 @@ shutdown 后 `Closed`）见 [`examples/quickstart`](./examples/quickstart/README
 **Posoco 自带 model provider 或 API key 处理吗？**
 不带。model 访问是你注入的 `ModelPort`；provider、OAuth 和模型槽路由在
 [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension)。
-
-**能用于生产吗？**
-能。0.27.0 已对齐 MoonBit 1.0，就是要基于开发的版本；请钉住版本，升级前读
-[`CHANGELOG.md`](./CHANGELOG.md)。
 
 **agent loop 是我写还是 Posoco 写？**
 Posoco 写。你实现 Port，调用 `agent.run_turn(message, session_id)`；工具轮、
