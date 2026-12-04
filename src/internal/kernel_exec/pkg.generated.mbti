@@ -52,8 +52,6 @@ pub(all) suberror SchedulingError {
   UnknownToolReachedScheduler(call_id~ : @kernel.CallId, name~ : @kernel.ToolName)
   StaleSnapshotVersion(expected~ : @kernel.CatalogVersion, actual~ : @kernel.CatalogVersion)
 }
-pub fn SchedulingError::to_string(Self) -> String
-pub impl Show for SchedulingError
 
 // Types and methods
 #derive(Eq, @debug.Debug)
@@ -98,8 +96,6 @@ pub enum BudgetState {
   Exceeded(BudgetDimension)
   UnknownUsage(BudgetDimension)
 }
-pub fn BudgetState::to_string(Self) -> String
-pub impl Show for BudgetState
 
 #derive(Eq, @debug.Debug)
 pub(all) struct CallModelPayload {
@@ -162,10 +158,8 @@ pub fn ExecuteToolPayload::tool_call(Self) -> @kernel.ToolCall
 pub(all) struct ExecutionPlan {
   waves : Array[ExecutionWave]
 }
-pub fn ExecutionPlan::to_string(Self) -> String
 pub fn ExecutionPlan::trace(Self) -> String
 pub fn ExecutionPlan::waves(Self) -> Array[ExecutionWave]
-pub impl Show for ExecutionPlan
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ExecutionWave {
@@ -173,8 +167,6 @@ pub(all) struct ExecutionWave {
   policies : Array[@kernel.ExecutionPolicy]
 }
 pub fn ExecutionWave::calls(Self) -> Array[@kernel.ToolCall]
-pub fn ExecutionWave::to_string(Self) -> String
-pub impl Show for ExecutionWave
 
 #derive(Eq, @debug.Debug)
 pub(all) enum FailureReason {

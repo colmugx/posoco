@@ -347,6 +347,19 @@ pub fn RunState::outcome(self : RunState) -> RunOutcome? {
 }
 
 ///|
+pub impl Show for RunState with fn to_string(self : RunState) -> String {
+  let outcome_str = match self.outcome {
+    Some(o) => o.to_string()
+    None => "None"
+  }
+  let req_str = match self.suspension_requirement {
+    Some(r) => r.kind
+    None => "None"
+  }
+  "RunState(run=\{self.run_id.to_string()}, phase=\{self.phase.to_string()}, messages=\{self.transcript.length()}, pending=\{self.pending_effects.length()}, seq=\{self.next_event_sequence.to_int()}, outcome=\{outcome_str}, suspended_req=\{req_str})"
+}
+
+///|
 pub fn RunState::suspension_requirement(
   self : RunState,
 ) -> SuspensionRequirement? {
