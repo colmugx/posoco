@@ -2,13 +2,7 @@
 pub extend BudgetDimension with Show::{to_string}
 
 ///|
-pub extend BudgetState with Show::{to_string}
-
-///|
 pub extend Effect with Show::{to_string}
-
-///|
-pub extend ExecutionWave with Show::{to_string}
 
 ///|
 pub extend FailureReason with Show::{to_string}
