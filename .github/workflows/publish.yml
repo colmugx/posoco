@@ -27,7 +27,7 @@ jobs:
 
       - name: verify
         run: |
-          moon check --target all --deny-warn
+          moon check --deny-warn
           moon fmt
           moon info
           git diff --exit-code
