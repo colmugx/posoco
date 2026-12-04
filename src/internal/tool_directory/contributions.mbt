@@ -317,7 +317,7 @@ fn ToolContributionRegistry::state(
 
 ///|
 /// Retain every existing version in `versions` once for an admitted operation.
-pub fn ToolContributionRegistry::retain_versions(
+fn ToolContributionRegistry::retain_versions(
   self : ToolContributionRegistry,
   versions : Array[Int32],
 ) -> Unit {
@@ -333,7 +333,7 @@ pub fn ToolContributionRegistry::retain_versions(
 /// Release an operation's references. A version that is inactive or revoked and
 /// now unreferenced becomes retire-eligible; nothing is awaited here and no
 /// task is spawned.
-pub fn ToolContributionRegistry::release_versions(
+fn ToolContributionRegistry::release_versions(
   self : ToolContributionRegistry,
   versions : Array[Int32],
 ) -> Unit {

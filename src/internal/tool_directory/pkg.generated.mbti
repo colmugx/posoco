@@ -17,8 +17,6 @@ pub fn nonempty_provenance(@kernel.ToolDef) -> String?
 
 pub fn tool_collision_message(String, String) -> String
 
-pub fn tool_provenance(@kernel.ToolDef) -> String
-
 // Errors
 
 // Types and methods
@@ -40,9 +38,7 @@ pub fn ToolContributionRegistry::close(Self) -> Unit
 pub fn ToolContributionRegistry::is_closed(Self) -> Bool
 pub fn ToolContributionRegistry::pending_cleanup(Self) -> Array[ToolRetireFailure]
 pub fn ToolContributionRegistry::prepare_capture(Self, @kernel.CatalogVersion, Array[&@port.PipelineHook]) -> ToolDirectoryCapture? raise @error.CompositionError
-pub fn ToolContributionRegistry::release_versions(Self, Array[Int32]) -> Unit
 pub async fn ToolContributionRegistry::replace(Self, String, &@port.ToolProvider, (async () -> Result[Unit, String])?) -> Result[@port.ToolContributionCommit, @port.ToolContributionError] noraise
-pub fn ToolContributionRegistry::retain_versions(Self, Array[Int32]) -> Unit
 pub async fn ToolContributionRegistry::retire_unreferenced(Self, owner? : String) -> Array[ToolRetireFailure] noraise
 pub async fn ToolContributionRegistry::withdraw(Self, String, @port.ToolWithdrawMode) -> Result[@port.ToolContributionCommit, @port.ToolContributionError] noraise
 

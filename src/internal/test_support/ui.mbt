@@ -38,15 +38,6 @@ pub fn RecordingUiPort::new_unsupported() -> RecordingUiPort {
 }
 
 ///|
-/// All render intents received, in arrival order. The returned array is a
-/// copy; mutating it does not affect the recording.
-pub fn RecordingUiPort::rendered_intents(
-  self : RecordingUiPort,
-) -> Array[@port.UiRender] {
-  self.rendered.copy()
-}
-
-///|
 /// Number of render calls received.
 pub fn RecordingUiPort::render_count(self : RecordingUiPort) -> Int32 {
   self.rendered.length()
@@ -66,24 +57,6 @@ pub fn RecordingUiPort::rendered_in_slot(
     }
   }
   out
-}
-
-///|
-/// Number of `request` calls that have NOT yet been answered (i.e. consumed
-/// a scripted response). Useful to assert that no extra requests happened.
-pub fn RecordingUiPort::unconsumed_response_count(
-  self : RecordingUiPort,
-) -> Int32 {
-  self.scripted_responses.length()
-}
-
-///|
-/// Set the descriptor returned by `ui_descriptor`.
-pub fn RecordingUiPort::set_descriptor(
-  self : RecordingUiPort,
-  descriptor : @port.UiDescriptor,
-) -> Unit {
-  self.descriptor = descriptor
 }
 
 ///|

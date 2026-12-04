@@ -30,7 +30,7 @@ pub fn ToolRevocationFacts::add(
 }
 
 ///|
-pub fn ToolRevocationFacts::generation(self : ToolRevocationFacts) -> Int32 {
+fn ToolRevocationFacts::generation(self : ToolRevocationFacts) -> Int32 {
   self.generation
 }
 
@@ -46,7 +46,7 @@ pub async fn ToolRevocationFacts::wait_change(
 }
 
 ///|
-pub fn ToolRevocationFacts::is_revoked(
+fn ToolRevocationFacts::is_revoked(
   self : ToolRevocationFacts,
   name : String,
 ) -> Bool {

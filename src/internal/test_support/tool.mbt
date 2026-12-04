@@ -9,9 +9,6 @@ pub(all) enum ScriptedToolOutcome {
 }
 
 ///|
-pub extend ScriptedToolOutcome with Debug::{to_repr}
-
-///|
 /// A recorded tool execution: call id, tool name, and outcome.
 #derive(Debug)
 pub(all) struct ToolExecRecord {
@@ -23,18 +20,12 @@ pub(all) struct ToolExecRecord {
 }
 
 ///|
-pub extend ToolExecRecord with Debug::{to_repr}
-
-///|
 /// Unified provider operation trace, preserving list/execute interleaving.
 #derive(Debug)
 pub(all) enum ToolProviderOp {
   ListTools
   ExecuteTool(requested_name~ : String, call~ : @kernel.ToolCall)
 }
-
-///|
-pub extend ToolProviderOp with Debug::{to_repr}
 
 ///|
 fn snapshot_scripted_outcome(
@@ -99,39 +90,6 @@ pub fn RecordingToolProvider::exec_records(
       outcome: snapshot_scripted_outcome(record.outcome),
     }
   })
-}
-
-///|
-/// Snapshot of list/execute operations in their exact observed order.
-pub fn RecordingToolProvider::ops(
-  self : RecordingToolProvider,
-) -> Array[ToolProviderOp] {
-  self.ops.map(fn(op) {
-    match op {
-      ListTools => ListTools
-      ExecuteTool(requested_name~, call~) =>
-        ExecuteTool(
-          requested_name~,
-          call=@message_snapshot.snapshot_tool_call(call),
-        )
-    }
-  })
-}
-
-///|
-/// Test convenience: a `ToolCallContext` with synthetic identity (effect 1,
-/// call "call_1") and a no-op cancellation registrar.
-pub fn tk_tool_call_ctx(
-  name~ : String,
-  arguments~ : Json = Json::null(),
-) -> @port.ToolCallContext {
-  ToolCallContext(
-    effect_id=@kernel.EffectId::first(),
-    call_id=@kernel.CallId::unchecked("call_1"),
-    name=@kernel.ToolName::unchecked(name),
-    arguments~,
-    register_cancel=fn(_ : &@port.ToolCancellable) { () },
-  )
 }
 
 ///|

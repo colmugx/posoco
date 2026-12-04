@@ -85,15 +85,9 @@ pub fn UiRuntime::settle_operation(
 }
 
 ///|
-/// The currently admitted operation id, for diagnostics and tests.
-pub fn UiRuntime::current_operation(self : UiRuntime) -> String? {
-  self.current_operation
-}
-
-///|
 /// Capture the live operation as a capability bound to it; without one the
 /// caller is refused.
-pub fn UiRuntime::operation_capability(
+fn UiRuntime::operation_capability(
   self : UiRuntime,
   owner : String,
 ) -> Result[@port.UiResources, @port.UiResourceError] {

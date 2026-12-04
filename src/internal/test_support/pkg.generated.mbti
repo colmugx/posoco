@@ -11,12 +11,6 @@ import {
 }
 
 // Values
-pub fn assert_events_contain(Array[@types.TurnEvent], Array[@types.TurnEvent]) -> Unit
-
-pub fn assert_events_eq(Array[@types.TurnEvent], Array[@types.TurnEvent]) -> Unit
-
-pub fn event_trace_mismatch(Array[@types.TurnEvent], Array[@types.TurnEvent]) -> String?
-
 pub fn snapshot_tool_def(@kernel.ToolDef) -> @kernel.ToolDef
 
 pub fn tk_error_result(String) -> @kernel.ToolOutcome
@@ -27,13 +21,9 @@ pub fn tk_ok_attachments_result(String, attachments~ : Array[@kernel.Content]) -
 
 pub fn tk_ok_result(String) -> @kernel.ToolOutcome
 
-pub fn tk_scope(session_id? : String, run_id? : String, pressure? : @kernel.ContextPressure?) -> @kernel.InvocationScope
-
 pub async fn tk_sleep(Int32) -> Unit noraise
 
 pub fn tk_stop_response(String) -> @kernel.ModelCallResult
-
-pub fn tk_tool_call_ctx(name~ : String, arguments? : @json.Json) -> @port.ToolCallContext
 
 pub fn tk_tool_call_response(String, String, @json.Json) -> @kernel.ModelCallResult
 
@@ -51,12 +41,10 @@ pub(all) struct HookRecord {
   label : String
   outcome : RecordedHookOutcome
 }
-pub fn HookRecord::to_repr(Self) -> @debug.Repr
 
 pub(all) struct ManifestOnly {
   cached : @port.ExtensionManifest
 }
-pub fn ManifestOnly::ManifestOnly(@port.ExtensionManifest) -> Self
 pub fn ManifestOnly::extension_id(Self) -> String
 pub fn ManifestOnly::manifest(Self) -> @port.ExtensionManifest
 pub impl @port.Extension for ManifestOnly
@@ -67,16 +55,12 @@ pub(all) enum RecordedHookOutcome {
   AbortedWith(String)
   DeferredWith(String)
 }
-pub fn RecordedHookOutcome::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct RecordedLogWrite {
   record : @port.LogRecord
   durability : @port.LogDurability
 }
-pub fn RecordedLogWrite::equal(Self, Self) -> Bool
-pub fn RecordedLogWrite::not_equal(Self, Self) -> Bool
-pub fn RecordedLogWrite::to_repr(Self) -> @debug.Repr
 
 pub(all) struct RecordingHook {
   mut records : Array[HookRecord]
@@ -87,7 +71,6 @@ pub fn RecordingHook::RecordingHook() -> Self
 pub fn RecordingHook::abort_when(Self, String, String) -> Unit
 pub async fn RecordingHook::before_model(Self, Array[@kernel.Message]) -> Array[@kernel.Message] raise @port.HookAbort
 pub async fn RecordingHook::before_tool(Self, @kernel.ToolCall) -> @port.ToolDecision
-pub fn RecordingHook::defer_when(Self, String, String) -> Unit
 pub async fn RecordingHook::on_post_event(Self, @types.EventScope?, @port.HookStage) -> Unit noraise
 pub async fn RecordingHook::on_turn_begin(Self) -> Unit
 pub async fn RecordingHook::on_turn_end(Self) -> Unit
@@ -113,10 +96,8 @@ pub(all) struct RecordingLogPort {
 }
 pub fn RecordingLogPort::RecordingLogPort() -> Self
 pub async fn RecordingLogPort::flush(Self) -> Unit raise @error.LogError
-pub fn RecordingLogPort::flush_count(Self) -> Int32
 pub async fn RecordingLogPort::write(Self, @port.LogRecord, @port.LogDurability) -> Unit raise @error.LogError
 pub async fn RecordingLogPort::write_direct(Self, @port.LogRecord, @port.LogDurability) -> Unit raise @error.LogError
-pub fn RecordingLogPort::writes(Self) -> Array[RecordedLogWrite]
 pub impl @port.LogPort for RecordingLogPort
 
 pub(all) struct RecordingObserver {
@@ -148,7 +129,6 @@ pub async fn RecordingSessionPort::load(Self, String) -> @types.Session raise @e
 pub fn RecordingSessionPort::ops(Self) -> Array[SessionOp]
 pub async fn RecordingSessionPort::read_range(Self, String, Int32, Int32) -> @port.SessionSlice raise @error.SessionError
 pub async fn RecordingSessionPort::save(Self, String, @types.Session) -> Unit raise @error.SessionError
-pub fn RecordingSessionPort::save_snapshots(Self) -> Array[(String, Map[String, @json.Json])]
 pub async fn RecordingSessionPort::search(Self, query~ : String, exclude_session_id? : String, top_k? : Int32) -> Array[@port.SessionSearchHit] raise @error.SessionError
 pub fn RecordingSessionPort::seed(Self, String, @types.Session) -> Unit
 pub fn RecordingSessionPort::supports_search(Self) -> Bool
@@ -168,7 +148,6 @@ pub async fn RecordingToolProvider::execute(Self, @port.ToolCallContext) -> @ker
 pub async fn RecordingToolProvider::execute_direct(Self, @kernel.ToolCall) -> @kernel.ToolOutcome raise @error.RuntimeError
 pub fn RecordingToolProvider::list_call_count(Self) -> Int32
 pub fn RecordingToolProvider::list_tools(Self) -> Array[@kernel.ToolDef]
-pub fn RecordingToolProvider::ops(Self) -> Array[ToolProviderOp]
 pub impl @port.ToolProvider for RecordingToolProvider
 
 pub(all) struct RecordingUiPort {
@@ -182,11 +161,8 @@ pub fn RecordingUiPort::new_unsupported() -> Self
 pub fn RecordingUiPort::render(Self, @port.UiRender) -> Unit
 pub fn RecordingUiPort::render_count(Self) -> Int32
 pub fn RecordingUiPort::rendered_in_slot(Self, @port.UiSlot) -> Array[@port.UiRender]
-pub fn RecordingUiPort::rendered_intents(Self) -> Array[@port.UiRender]
 pub async fn RecordingUiPort::request(Self, @port.UiRequest) -> @port.UiResponse raise @error.UiError
-pub fn RecordingUiPort::set_descriptor(Self, @port.UiDescriptor) -> Unit
 pub fn RecordingUiPort::ui_descriptor(Self) -> @port.UiDescriptor
-pub fn RecordingUiPort::unconsumed_response_count(Self) -> Int32
 pub impl @port.UiPort for RecordingUiPort
 
 pub struct ScopeRecordingModel {
@@ -209,9 +185,7 @@ pub(all) struct ScriptedDecisionPort {
   received : Array[@port.DecisionRequest]
 }
 pub fn ScriptedDecisionPort::ScriptedDecisionPort(Array[ScriptedDecisionStep]) -> Self
-pub fn ScriptedDecisionPort::call_count(Self) -> Int32
 pub async fn ScriptedDecisionPort::evaluate(Self, @port.DecisionRequest, context~ : @port.DecisionCallContext) -> @port.DecisionResult raise @error.DecisionError
-pub fn ScriptedDecisionPort::received_requests(Self) -> Array[@port.DecisionRequest]
 pub impl @port.DecisionPort for ScriptedDecisionPort
 
 pub(all) enum ScriptedDecisionStep {
@@ -236,11 +210,9 @@ pub fn ScriptedMemoryPort::ScriptedMemoryPort(inbounds~ : Array[String?], search
 pub fn ScriptedMemoryPort::call_count(Self) -> Int32
 pub async fn ScriptedMemoryPort::delete(Self, String) -> Unit raise @error.MemoryError
 pub async fn ScriptedMemoryPort::inbound(Self, session_id~ : String, request~ : String) -> String? raise @error.MemoryError
-pub fn ScriptedMemoryPort::received_deletes(Self) -> Array[String]
 pub fn ScriptedMemoryPort::received_requests(Self) -> Array[String]
 pub fn ScriptedMemoryPort::received_searches(Self) -> Array[(String, Int32?)]
 pub fn ScriptedMemoryPort::received_sessions(Self) -> Array[String]
-pub fn ScriptedMemoryPort::received_stores(Self) -> Array[(String, Map[String, @json.Json])]
 pub async fn ScriptedMemoryPort::search(Self, query~ : String, top_k? : Int32) -> String? raise @error.MemoryError
 pub async fn ScriptedMemoryPort::store(Self, content~ : String, metadata~ : Map[String, @json.Json]) -> String raise @error.MemoryError
 pub impl @port.MemoryPort for ScriptedMemoryPort
@@ -264,8 +236,6 @@ pub async fn ScriptedModel::chat(Self, @kernel.InvocationScope, ArrayView[@kerne
 pub async fn ScriptedModel::chat_direct(Self, Array[@kernel.Message], Array[@kernel.ToolDef], @types.ChatOptions) -> @kernel.ModelCallResult raise @error.ModelError
 pub async fn ScriptedModel::compact(Self, @kernel.InvocationScope, ArrayView[@kernel.Message], Array[@kernel.ToolDef], @types.ChatOptions, @kernel.CompactTrigger) -> @kernel.CompactResult raise @error.ModelError
 pub fn ScriptedModel::compact_call_count(Self) -> Int32
-pub fn ScriptedModel::options_received(Self) -> Array[@types.ChatOptions]
-pub fn ScriptedModel::parked_calls(Self) -> Int32
 pub fn ScriptedModel::provider_config(Self) -> @port.ProviderConfig
 pub fn ScriptedModel::received_compacts(Self) -> Array[(Array[@kernel.Message], @kernel.CompactTrigger)]
 pub impl @port.ModelPort for ScriptedModel
@@ -284,7 +254,6 @@ pub(all) enum ScriptedToolOutcome {
   OutcomeOk(@kernel.ToolOutcome)
   OutcomeErr(@error.RuntimeError)
 }
-pub fn ScriptedToolOutcome::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) enum SessionOp {
@@ -296,7 +265,6 @@ pub(all) enum SessionOp {
   OpFork(id~ : String, fork~ : @port.SessionFork, result~ : Result[Unit, @error.SessionError])
   OpDelete(id~ : String, result~ : Result[Unit, @error.SessionError])
 }
-pub fn SessionOp::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) struct ToolExecRecord {
@@ -306,14 +274,12 @@ pub(all) struct ToolExecRecord {
   arguments : @json.Json
   outcome : ScriptedToolOutcome
 }
-pub fn ToolExecRecord::to_repr(Self) -> @debug.Repr
 
 #derive(@debug.Debug)
 pub(all) enum ToolProviderOp {
   ListTools
   ExecuteTool(requested_name~ : String, call~ : @kernel.ToolCall)
 }
-pub fn ToolProviderOp::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

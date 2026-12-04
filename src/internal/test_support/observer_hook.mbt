@@ -40,18 +40,12 @@ pub(all) enum RecordedHookOutcome {
 }
 
 ///|
-pub extend RecordedHookOutcome with Debug::{to_repr}
-
-///|
 /// A recorded hook invocation: which hook function ran and its decision.
 #derive(Debug)
 pub(all) struct HookRecord {
   label : String
   outcome : RecordedHookOutcome
 }
-
-///|
-pub extend HookRecord with Debug::{to_repr}
 
 ///|
 /// Multi-hook fake that implements `PipelineHook` at all three interception points.
@@ -76,16 +70,6 @@ pub fn RecordingHook::abort_when(
   msg : String,
 ) -> Unit {
   self.abort_on[trigger] = msg
-}
-
-///|
-/// Configure the hook to defer when the label contains `trigger`.
-pub fn RecordingHook::defer_when(
-  self : RecordingHook,
-  trigger : String,
-  reason : String,
-) -> Unit {
-  self.defer_on[trigger] = reason
 }
 
 ///|

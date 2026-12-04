@@ -115,14 +115,9 @@ pub fn ScriptedModel::received_compacts(
 }
 
 ///|
-pub fn ScriptedModel::parked_calls(self : ScriptedModel) -> Int32 {
-  self.parked_calls
-}
-
-///|
 /// Fabricated `InvocationScope` for tests that drive a `ModelPort` directly
 /// (no reducer in play, so `effect_id` is `None`).
-pub fn tk_scope(
+fn tk_scope(
   session_id~ : String = "tk_session",
   run_id~ : String = "tk_run",
   pressure~ : @kernel.ContextPressure? = None,
@@ -152,14 +147,6 @@ pub async fn ScriptedModel::chat_direct(
     options,
     NoStream,
   )
-}
-
-///|
-/// Snapshot of all chat options received, in call order.
-pub fn ScriptedModel::options_received(
-  self : ScriptedModel,
-) -> Array[@types.ChatOptions] {
-  self.received_options.copy()
 }
 
 ///|

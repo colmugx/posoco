@@ -84,7 +84,7 @@ pub(all) struct ManifestOnly {
 
 ///|
 /// Construct an anonymous Extension from a pre-built manifest.
-pub fn ManifestOnly::ManifestOnly(
+fn ManifestOnly::ManifestOnly(
   manifest : @port.ExtensionManifest,
 ) -> ManifestOnly {
   { cached: manifest, }
@@ -162,22 +162,6 @@ pub fn ScriptedMemoryPort::received_requests(
   self : ScriptedMemoryPort,
 ) -> Array[String] {
   self.requests.copy()
-}
-
-///|
-/// (content, metadata) pairs `store` was called with, in call order.
-pub fn ScriptedMemoryPort::received_stores(
-  self : ScriptedMemoryPort,
-) -> Array[(String, Map[String, Json])] {
-  self.stored.copy()
-}
-
-///|
-/// Ids `delete` was called with, in call order.
-pub fn ScriptedMemoryPort::received_deletes(
-  self : ScriptedMemoryPort,
-) -> Array[String] {
-  self.deleted.copy()
 }
 
 ///|

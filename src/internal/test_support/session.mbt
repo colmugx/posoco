@@ -34,9 +34,6 @@ pub(all) enum SessionOp {
 }
 
 ///|
-pub extend SessionOp with Debug::{to_repr}
-
-///|
 /// SessionPort fake that keeps an in-memory map and records every load/save
 /// with the metadata snapshot at save time. Load/save failures are
 /// configurable per id.
@@ -168,22 +165,6 @@ pub fn RecordingSessionPort::ops(
       OpDelete(id~, result~) => OpDelete(id~, result~)
     }
   })
-}
-
-///|
-/// All save operations, in order, as (id, metadata_snapshot) pairs.
-pub fn RecordingSessionPort::save_snapshots(
-  self : RecordingSessionPort,
-) -> Array[(String, Map[String, Json])] {
-  let out : Array[(String, Map[String, Json])] = []
-  for op in self.ops {
-    match op {
-      OpSave(id~, metadata~, ..) =>
-        out.push((id, @message_snapshot.snapshot_metadata(metadata)))
-      _ => ()
-    }
-  }
-  out
 }
 
 ///|

@@ -33,12 +33,6 @@ pub struct TurnSnapshot {
 }
 
 ///|
-pub extend TurnSnapshot with Eq::{not_equal, equal}
-
-///|
-pub extend TurnSnapshot with Debug::{to_repr}
-
-///|
 /// Policy that may vary between prompts on the same long-lived Puppet.
 /// `TurnSnapshot::capture` validates this value and recursively copies its
 /// `call_options`.
@@ -52,12 +46,6 @@ pub(all) struct RunPolicy {
   /// Fraction of `context_window` at which auto-compact fires.
   compact_threshold : Double
 }
-
-///|
-pub extend RunPolicy with Eq::{not_equal, equal}
-
-///|
-pub extend RunPolicy with Debug::{to_repr}
 
 ///|
 /// Inputs to `TurnSnapshot::capture`. Kept separate from the snapshot struct
@@ -77,15 +65,9 @@ pub(all) struct TurnSnapshotInput {
 }
 
 ///|
-pub extend TurnSnapshotInput with Eq::{not_equal, equal}
-
-///|
-pub extend TurnSnapshotInput with Debug::{to_repr}
-
-///|
 /// Capture a `TurnSnapshot` from the given input. The snapshot owns a deep
 /// copy of the catalog definitions and call options; the caller's original
-pub fn TurnSnapshot::capture(
+fn TurnSnapshot::capture(
   input : TurnSnapshotInput,
 ) -> TurnSnapshot raise PuppetError {
   // Validate inputs.
@@ -215,22 +197,12 @@ fn opt_to_str(n : Int32?) -> String {
 }
 
 ///|
-pub fn TurnSnapshot::run_id(self : TurnSnapshot) -> RunId {
+fn TurnSnapshot::run_id(self : TurnSnapshot) -> RunId {
   self.run_id
 }
 
 ///|
-pub fn TurnSnapshot::turn_id(self : TurnSnapshot) -> TurnId {
-  self.turn_id
-}
-
-///|
-pub fn TurnSnapshot::session_id(self : TurnSnapshot) -> SessionId {
-  self.session_id
-}
-
-///|
-pub fn TurnSnapshot::catalog_version(self : TurnSnapshot) -> CatalogVersion {
+fn TurnSnapshot::catalog_version(self : TurnSnapshot) -> CatalogVersion {
   self.catalog_version
 }
 
@@ -238,66 +210,39 @@ pub fn TurnSnapshot::catalog_version(self : TurnSnapshot) -> CatalogVersion {
 /// Tool definitions owned by the snapshot. Mutating the returned array does
 /// not change the snapshot (the array is a fresh copy on each call, matching
 /// `RunState::pending_effects` convention).
-pub fn TurnSnapshot::tool_definitions(self : TurnSnapshot) -> Array[ToolDef] {
+fn TurnSnapshot::tool_definitions(self : TurnSnapshot) -> Array[ToolDef] {
   self.tool_definitions.copy()
 }
 
 ///|
-pub fn TurnSnapshot::model_id(self : TurnSnapshot) -> String {
+fn TurnSnapshot::model_id(self : TurnSnapshot) -> String {
   self.policy.model_id
 }
 
 ///|
-pub fn TurnSnapshot::call_options(self : TurnSnapshot) -> Json {
+fn TurnSnapshot::call_options(self : TurnSnapshot) -> Json {
   @message_snapshot.snapshot_json(self.policy.call_options)
 }
 
 ///|
-pub fn TurnSnapshot::budget(self : TurnSnapshot) -> Budget {
+fn TurnSnapshot::budget(self : TurnSnapshot) -> Budget {
   self.policy.budget
 }
 
 ///|
-pub fn TurnSnapshot::context_window(self : TurnSnapshot) -> Int32? {
+fn TurnSnapshot::context_window(self : TurnSnapshot) -> Int32? {
   self.policy.context_window
 }
 
 ///|
-pub fn TurnSnapshot::compact_threshold(self : TurnSnapshot) -> Double {
+fn TurnSnapshot::compact_threshold(self : TurnSnapshot) -> Double {
   self.policy.compact_threshold
-}
-
-///|
-pub fn TurnSnapshot::deadline(self : TurnSnapshot) -> Int32? {
-  self.deadline
-}
-
-///|
-pub fn TurnSnapshot::fingerprint(self : TurnSnapshot) -> String {
-  self.fingerprint
-}
-
-///|
-pub fn TurnSnapshot::hook_provenance(self : TurnSnapshot) -> Array[String] {
-  self.hook_provenance.copy()
-}
-
-///|
-pub fn TurnSnapshot::lifecycle_provenance(self : TurnSnapshot) -> Array[String] {
-  self.lifecycle_provenance.copy()
-}
-
-///|
-pub fn TurnSnapshot::subscriber_provenance(
-  self : TurnSnapshot,
-) -> Array[String] {
-  self.subscriber_provenance.copy()
 }
 
 ///|
 /// Redacted single-line view for logs and diagnostics. Excludes:
 /// - tool arguments / call_options payload (may contain secrets)
-pub fn TurnSnapshot::to_redacted_string(self : TurnSnapshot) -> String {
+fn TurnSnapshot::to_redacted_string(self : TurnSnapshot) -> String {
   let names : Array[String] = []
   for def in self.tool_definitions {
     names.push(def.name.to_string())
@@ -319,9 +264,6 @@ fn fp_prefix(s : String) -> String {
   }
   String::from_array(chars)
 }
-
-///|
-pub extend TurnSnapshot with Show::{output}
 
 ///|
 pub impl Show for TurnSnapshot with fn to_string(self : TurnSnapshot) -> String {

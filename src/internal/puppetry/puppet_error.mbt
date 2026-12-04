@@ -14,15 +14,6 @@ pub(all) enum PuppetPhase {
 }
 
 ///|
-pub extend PuppetPhase with Eq::{not_equal, equal}
-
-///|
-pub extend PuppetPhase with Debug::{to_repr}
-
-///|
-pub extend PuppetPhase with Show::{output}
-
-///|
 pub impl Show for PuppetPhase with fn to_string(self : PuppetPhase) -> String {
   match self {
     Idle => "Idle"
@@ -31,28 +22,6 @@ pub impl Show for PuppetPhase with fn to_string(self : PuppetPhase) -> String {
     Terminalizing => "Terminalizing"
     ShuttingDown => "ShuttingDown"
     Shutdown => "Shutdown"
-  }
-}
-
-///|
-/// Whether this phase is quiescent — the union of Idle, Suspended and
-/// Shutdown `wait_idle` wakes when the Puppet reaches any of
-pub fn PuppetPhase::is_quiescent(self : PuppetPhase) -> Bool {
-  match self {
-    Idle => true
-    Suspended => true
-    Shutdown => true
-    _ => false
-  }
-}
-
-///|
-/// Whether the Puppet will accept ANY new host command. Once `Shutdown`
-/// is reached, all commands fail with `PuppetError::AfterShutdown`.
-pub fn PuppetPhase::is_accepting(self : PuppetPhase) -> Bool {
-  match self {
-    Shutdown => false
-    _ => true
   }
 }
 
@@ -68,15 +37,6 @@ pub(all) enum OperationClass {
   /// Reserved: branch, compact, retry. Always rejected outside Idle.
   Structural
 }
-
-///|
-pub extend OperationClass with Eq::{not_equal, equal}
-
-///|
-pub extend OperationClass with Debug::{to_repr}
-
-///|
-pub extend OperationClass with Show::{output}
 
 ///|
 pub impl Show for OperationClass with fn to_string(self : OperationClass) -> String {
@@ -106,13 +66,7 @@ pub(all) struct OperationLease {
 }
 
 ///|
-pub extend OperationLease with Eq::{not_equal, equal}
-
-///|
-pub extend OperationLease with Debug::{to_repr}
-
-///|
-pub extend OperationLease with Show::{to_string, output}
+pub extend OperationLease with Show::{to_string}
 
 ///|
 pub impl Show for OperationLease with fn to_string(self : OperationLease) -> String {
@@ -120,23 +74,8 @@ pub impl Show for OperationLease with fn to_string(self : OperationLease) -> Str
 }
 
 ///|
-pub fn OperationLease::operation_id(self : OperationLease) -> String {
+fn OperationLease::operation_id(self : OperationLease) -> String {
   self.operation_id
-}
-
-///|
-pub fn OperationLease::run_id(self : OperationLease) -> RunId {
-  self.run_id
-}
-
-///|
-pub fn OperationLease::turn_id(self : OperationLease) -> TurnId {
-  self.turn_id
-}
-
-///|
-pub fn OperationLease::acquired_phase(self : OperationLease) -> PuppetPhase {
-  self.acquired_phase
 }
 
 ///|
@@ -244,15 +183,6 @@ pub(all) enum SavepointFailureCause {
 }
 
 ///|
-pub extend SavepointFailureCause with Eq::{not_equal, equal}
-
-///|
-pub extend SavepointFailureCause with Debug::{to_repr}
-
-///|
-pub extend SavepointFailureCause with Show::{output}
-
-///|
 pub impl Show for SavepointFailureCause with fn to_string(
   self : SavepointFailureCause,
 ) -> String {
@@ -263,9 +193,6 @@ pub impl Show for SavepointFailureCause with fn to_string(
     BarrierFailed(detail~) => "BarrierFailed(\{safe_label(detail)})"
   }
 }
-
-///|
-pub extend PuppetError with Show::{output}
 
 ///|
 pub impl Show for PuppetError with fn to_string(self : PuppetError) -> String {

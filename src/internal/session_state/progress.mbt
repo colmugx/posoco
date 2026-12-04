@@ -32,16 +32,6 @@ pub fn SessionProgress::set_cursor(
 }
 
 ///|
-pub fn SessionProgress::advance_one(
-  self : SessionProgress,
-  session_id : String,
-) -> Unit {
-  self.states[session_id] = @proof_progress.advance_one_if_clean(
-    self.state_of(session_id),
-  )
-}
-
-///|
 pub fn SessionProgress::cursor(
   self : SessionProgress,
   session_id : String,
