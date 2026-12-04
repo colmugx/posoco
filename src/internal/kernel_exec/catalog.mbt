@@ -30,7 +30,7 @@ pub(all) suberror CatalogCompositionError {
 }
 
 ///|
-pub extend CatalogCompositionError with Show::{to_string, output}
+pub extend CatalogCompositionError with Show::{to_string}
 
 ///|
 pub impl Show for CatalogCompositionError with fn to_string(
@@ -63,12 +63,6 @@ pub(all) struct CatalogEntry {
   position : Int32
   definition : @kernel.ToolDef
 }
-
-///|
-pub extend CatalogEntry with Eq::{not_equal, equal}
-
-///|
-pub extend CatalogEntry with Debug::{to_repr}
 
 ///|
 /// Immutable, versioned catalog. Built by `ToolCatalogBuilder`; consumed
@@ -114,12 +108,6 @@ pub impl Debug for ToolCatalogSnapshot with fn to_repr(
     by_name: self.by_name,
   })
 }
-
-///|
-pub extend ToolCatalogSnapshot with Eq::{not_equal, equal}
-
-///|
-pub extend ToolCatalogSnapshot with Debug::{to_repr}
 
 ///|
 /// Incremental builder for `ToolCatalogSnapshot`. Validates each insertion
@@ -234,15 +222,6 @@ pub fn ToolCatalogSnapshot::find(
 }
 
 ///|
-/// Convenience: does the catalog contain a tool with this call-visible name?
-pub fn ToolCatalogSnapshot::contains(
-  self : ToolCatalogSnapshot,
-  name : @kernel.ToolName,
-) -> Bool {
-  self.by_name.contains(name.to_string())
-}
-
-///|
 /// Returns just the tool definitions in source order — what the model
 /// adapter should be prompted with.
 pub fn ToolCatalogSnapshot::definitions(
@@ -253,12 +232,6 @@ pub fn ToolCatalogSnapshot::definitions(
     out.push(entry.definition)
   }
   out
-}
-
-///|
-/// Number of tools in the catalog.
-pub fn ToolCatalogSnapshot::size(self : ToolCatalogSnapshot) -> Int32 {
-  self.entries.length()
 }
 
 ///|
@@ -273,23 +246,6 @@ fn ToolCatalogSnapshot::validate_known_arguments(
 }
 
 ///|
-pub fn ToolCatalogSnapshot::validate_arguments(
-  self : ToolCatalogSnapshot,
-  name : @kernel.ToolName,
-  arguments : Json,
-) -> Result[Unit, @kernel.SchemaDiagnostic] {
-  match self.compiled.get(name.to_string()) {
-    Some(schema) => validate_compiled(schema, arguments)
-    None =>
-      Err({
-        json_path: "$",
-        expected: "known tool",
-        actual: "unknown tool '\{name.to_string()}'",
-      })
-  }
-}
-
-///|
 fn check_schema_top_level(schema : Json) -> Result[Unit, String] {
   match schema {
     Object(_) => Ok(())
@@ -297,4 +253,9 @@ fn check_schema_top_level(schema : Json) -> Result[Unit, String] {
     False => Ok(())
     _ => Err("schema must be JSON object or boolean at top level")
   }
+}
+
+///|
+pub fn ToolCatalogSnapshot::size(self : ToolCatalogSnapshot) -> Int32 {
+  self.entries.length()
 }

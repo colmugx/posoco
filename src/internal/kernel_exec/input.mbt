@@ -11,12 +11,6 @@ pub(all) struct StartPayload {
 }
 
 ///|
-pub extend StartPayload with Eq::{not_equal, equal}
-
-///|
-pub extend StartPayload with Debug::{to_repr}
-
-///|
 /// A successful model step completion. Correlates to pending `CallModel` via `effect_id`.
 /// `processed_messages` carries the transcript actually sent to the provider so the pump can write it back at commit boundary.
 #derive(Eq, Debug)
@@ -28,12 +22,6 @@ pub(all) struct ModelCompletedPayload {
 }
 
 ///|
-pub extend ModelCompletedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend ModelCompletedPayload with Debug::{to_repr}
-
-///|
 /// A failed model step. The reducer transitions to `Terminal(Failed)`.
 #derive(Eq, Debug)
 pub(all) struct ModelFailedPayload {
@@ -41,12 +29,6 @@ pub(all) struct ModelFailedPayload {
   model_step_id : ModelStepId
   failure : @kernel.ModelFailure
 }
-
-///|
-pub extend ModelFailedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend ModelFailedPayload with Debug::{to_repr}
 
 ///|
 /// A successful or business-failed tool outcome. Runtime failures arrive as `ToolFailed`.
@@ -59,12 +41,6 @@ pub(all) struct ToolCompletedPayload {
   arguments : Json
   outcome : @kernel.ToolOutcome
 }
-
-///|
-pub extend ToolCompletedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend ToolCompletedPayload with Debug::{to_repr}
 
 ///|
 /// Adapter runtime failure or kernel-invariant failure. Runtime → `ToolOutcome::RuntimeFailure`
@@ -83,22 +59,10 @@ pub(all) struct ToolFailedPayload {
 }
 
 ///|
-pub extend ToolFailedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend ToolFailedPayload with Debug::{to_repr}
-
-///|
 #derive(Eq, Debug)
 pub(all) struct CancelRequestedPayload {
   detail : String?
 }
-
-///|
-pub extend CancelRequestedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend CancelRequestedPayload with Debug::{to_repr}
 
 ///|
 /// Deadline reached. Wins against queued completions.
@@ -106,12 +70,6 @@ pub extend CancelRequestedPayload with Debug::{to_repr}
 pub(all) struct DeadlineReachedPayload {
   detail : String
 }
-
-///|
-pub extend DeadlineReachedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend DeadlineReachedPayload with Debug::{to_repr}
 
 ///|
 /// External observation that a budget dimension was crossed.
@@ -123,12 +81,6 @@ pub(all) struct BudgetExhaustedPayload {
 }
 
 ///|
-pub extend BudgetExhaustedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend BudgetExhaustedPayload with Debug::{to_repr}
-
-///|
 /// Suspend requested. Only legal from `AwaitingModel` with a single pending `CallModel`.
 /// Drops the pending effect, emits `CancelOutstanding`, enters `Suspended`.
 #derive(Eq, Debug)
@@ -137,24 +89,12 @@ pub(all) struct SuspendRequestedPayload {
 }
 
 ///|
-pub extend SuspendRequestedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend SuspendRequestedPayload with Debug::{to_repr}
-
-///|
 /// Resume. Only legal from `Suspended`. Emits `RunResumed`, transitions to `ReadyForModel`.
 #derive(Eq, Debug)
 pub(all) struct ResumePayload {
   /// Opaque payload the host injects after resume.
   payload : Json
 }
-
-///|
-pub extend ResumePayload with Eq::{not_equal, equal}
-
-///|
-pub extend ResumePayload with Debug::{to_repr}
 
 ///|
 /// Host-side transcript rewrite (pre-model hook chain, compact Replace).
@@ -166,12 +106,6 @@ pub(all) struct TranscriptRewritePayload {
 }
 
 ///|
-pub extend TranscriptRewritePayload with Eq::{not_equal, equal}
-
-///|
-pub extend TranscriptRewritePayload with Debug::{to_repr}
-
-///|
 /// A steer message accepted at a step boundary: one user message appended to
 /// the transcript after a complete tool batch and before the next model step
 /// is declared.
@@ -180,12 +114,6 @@ pub(all) struct SteerAppendedPayload {
   message : @kernel.Message
   command_id : String
 }
-
-///|
-pub extend SteerAppendedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend SteerAppendedPayload with Debug::{to_repr}
 
 ///|
 /// Discriminator for RunInput variants. The reducer pattern-matches on this
@@ -209,12 +137,6 @@ pub(all) enum RunInput {
 }
 
 ///|
-pub extend RunInput with Eq::{not_equal, equal}
-
-///|
-pub extend RunInput with Debug::{to_repr}
-
-///|
 fn RunInput::kind(self : RunInput) -> String {
   match self {
     Start(..) => "Start"
@@ -234,7 +156,7 @@ fn RunInput::kind(self : RunInput) -> String {
 }
 
 ///|
-pub extend RunInput with Show::{to_string, output}
+pub extend RunInput with Show::{to_string}
 
 ///|
 pub impl Show for RunInput with fn to_string(self : RunInput) -> String {

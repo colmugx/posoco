@@ -12,12 +12,6 @@ pub(all) struct ReduceOutput {
 }
 
 ///|
-pub extend ReduceOutput with Eq::{not_equal, equal}
-
-///|
-pub extend ReduceOutput with Debug::{to_repr}
-
-///|
 fn reduce_output(
   next_state : RunState,
   effects : Array[Effect],
@@ -42,7 +36,7 @@ pub fn ReduceOutput::events(self : ReduceOutput) -> Array[KernelEvent] {
 }
 
 ///|
-pub extend ReduceOutput with Show::{to_string, output}
+pub extend ReduceOutput with Show::{to_string}
 
 ///|
 pub impl Show for ReduceOutput with fn to_string(self : ReduceOutput) -> String {

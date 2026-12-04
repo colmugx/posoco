@@ -597,8 +597,3 @@ pub async fn Puppet::compact_standalone(
     compacted_messages=compact_result.compacted_messages,
   )
 }
-
-///|
-pub fn Puppet::context_version(self : Puppet) -> Int32 {
-  self.config.journal.revision()
-}

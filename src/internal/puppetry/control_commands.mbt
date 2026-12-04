@@ -10,24 +10,6 @@ pub(all) struct CommandId {
 }
 
 ///|
-pub extend CommandId with Eq::{not_equal, equal}
-
-///|
-pub extend CommandId with Hash::{hash, hash_combine}
-
-///|
-pub extend CommandId with Debug::{to_repr}
-
-///|
-pub fn CommandId::checked(value : String) -> Result[CommandId, String] {
-  if value == "" {
-    Err("CommandId must be non-empty")
-  } else {
-    Ok({ value, })
-  }
-}
-
-///|
 pub fn CommandId::unchecked(value : String) -> CommandId {
   { value, }
 }
@@ -36,9 +18,6 @@ pub fn CommandId::unchecked(value : String) -> CommandId {
 pub fn CommandId::to_string(self : CommandId) -> String {
   self.value
 }
-
-///|
-pub extend CommandId with Show::{output}
 
 ///|
 pub impl Show for CommandId with fn to_string(self : CommandId) -> String {
@@ -58,13 +37,7 @@ pub(all) enum QueuePolicy {
 }
 
 ///|
-pub extend QueuePolicy with Eq::{not_equal, equal}
-
-///|
-pub extend QueuePolicy with Debug::{to_repr}
-
-///|
-pub extend QueuePolicy with Show::{to_string, output}
+pub extend QueuePolicy with Show::{to_string}
 
 ///|
 pub impl Show for QueuePolicy with fn to_string(self : QueuePolicy) -> String {
@@ -88,12 +61,6 @@ pub(all) struct SteerCommand {
 }
 
 ///|
-pub extend SteerCommand with Eq::{not_equal, equal}
-
-///|
-pub extend SteerCommand with Debug::{to_repr}
-
-///|
 /// A resume command. Targets a specific suspension under a specific run.
 #derive(Eq, Debug)
 pub(all) struct ResumeCommand {
@@ -103,12 +70,6 @@ pub(all) struct ResumeCommand {
   /// Payload that must satisfy the SuspensionRequirement's `kind`.
   payload : Json
 }
-
-///|
-pub extend ResumeCommand with Eq::{not_equal, equal}
-
-///|
-pub extend ResumeCommand with Debug::{to_repr}
 
 ///|
 /// An abort command. Idempotent: the first call converts to
@@ -122,12 +83,6 @@ pub(all) struct AbortCommand {
 }
 
 ///|
-pub extend AbortCommand with Eq::{not_equal, equal}
-
-///|
-pub extend AbortCommand with Debug::{to_repr}
-
-///|
 /// User request to fork the current thread at a message index. Carries the
 /// run/turn IDs observed at enqueue so the pump can correlate at the consume
 #derive(Eq, Debug)
@@ -139,19 +94,8 @@ pub(all) struct ForkCommand {
 }
 
 ///|
-pub extend ForkCommand with Eq::{not_equal, equal}
-
-///|
-pub extend ForkCommand with Debug::{to_repr}
-
-///|
-pub fn ForkCommand::command_id(self : ForkCommand) -> CommandId {
+fn ForkCommand::command_id(self : ForkCommand) -> CommandId {
   self.command_id
-}
-
-///|
-pub fn ForkCommand::fork_index(self : ForkCommand) -> Int32? {
-  self.fork_index
 }
 
 ///|
@@ -167,18 +111,12 @@ pub(all) struct CompactCommand {
 }
 
 ///|
-pub extend CompactCommand with Eq::{not_equal, equal}
-
-///|
-pub extend CompactCommand with Debug::{to_repr}
-
-///|
-pub fn CompactCommand::command_id(self : CompactCommand) -> CommandId {
+fn CompactCommand::command_id(self : CompactCommand) -> CommandId {
   self.command_id
 }
 
 ///|
-pub fn CompactCommand::trigger(self : CompactCommand) -> @kernel.CompactTrigger {
+fn CompactCommand::trigger(self : CompactCommand) -> @kernel.CompactTrigger {
   self.trigger
 }
 
@@ -199,13 +137,7 @@ pub(all) enum EnqueueResult {
 }
 
 ///|
-pub extend EnqueueResult with Eq::{not_equal, equal}
-
-///|
-pub extend EnqueueResult with Debug::{to_repr}
-
-///|
-pub extend EnqueueResult with Show::{to_string, output}
+pub extend EnqueueResult with Show::{to_string}
 
 ///|
 pub impl Show for EnqueueResult with fn to_string(self : EnqueueResult) -> String {

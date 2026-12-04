@@ -318,7 +318,7 @@ pub extend BuiltinCommandPort with @port.CommandPort::{commands, invoke}
 ///|
 /// Parse the optional `index` argument for `/fork-here`. Recognises
 /// `{"index": N}` or a bare `N`, returning `None` when omitted.
-pub fn parse_fork_index(args : Json) -> Int32? {
+fn parse_fork_index(args : Json) -> Int32? {
   match args {
     Object(map) =>
       match map.get("index") {

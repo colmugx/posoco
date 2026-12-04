@@ -13,8 +13,6 @@ import {
 // Values
 pub fn compose_agent_commands(Array[&@port.CommandPort], BuiltinCommandPort) -> Array[&@port.CommandPort]
 
-pub fn parse_fork_index(@json.Json) -> Int32?
-
 // Errors
 
 // Types and methods

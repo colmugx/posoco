@@ -19,12 +19,6 @@ pub(all) struct CallModelPayload {
 }
 
 ///|
-pub extend CallModelPayload with Eq::{not_equal, equal}
-
-///|
-pub extend CallModelPayload with Debug::{to_repr}
-
-///|
 /// Payload for `Effect::ExecuteTool`. The executor looks up
 /// `catalog_version`+`owner` in the runtime registry; if either is missing,
 #derive(Eq, Debug)
@@ -41,12 +35,6 @@ pub(all) struct ExecuteToolPayload {
   /// None for model calls; child identity is allocated by the reducer.
   parent : (EffectId, EffectId, Int32)?
 }
-
-///|
-pub extend ExecuteToolPayload with Eq::{not_equal, equal}
-
-///|
-pub extend ExecuteToolPayload with Debug::{to_repr}
 
 ///|
 fn tool_call_projection(
@@ -94,12 +82,6 @@ pub(all) struct CancelOutstandingPayload {
 }
 
 ///|
-pub extend CancelOutstandingPayload with Eq::{not_equal, equal}
-
-///|
-pub extend CancelOutstandingPayload with Debug::{to_repr}
-
-///|
 /// A single declared Effect. Each variant carries its own id and the
 /// `model_step_id` it belongs to. The executor consumes exactly one Effect at
 #derive(Eq, Debug)
@@ -108,15 +90,6 @@ pub(all) enum Effect {
   ExecuteTool(effect_id~ : EffectId, payload~ : ExecuteToolPayload)
   CancelOutstanding(effect_id~ : EffectId, payload~ : CancelOutstandingPayload)
 }
-
-///|
-pub extend Effect with Eq::{not_equal, equal}
-
-///|
-pub extend Effect with Debug::{to_repr}
-
-///|
-pub extend Effect with Show::{output}
 
 ///|
 pub impl Show for Effect with fn to_string(self : Effect) -> String {
@@ -136,14 +109,5 @@ pub fn Effect::effect_id(self : Effect) -> EffectId {
     CallModel(effect_id~, ..) => effect_id
     ExecuteTool(effect_id~, ..) => effect_id
     CancelOutstanding(effect_id~, ..) => effect_id
-  }
-}
-
-///|
-pub fn Effect::model_step_id(self : Effect) -> ModelStepId? {
-  match self {
-    CallModel(payload~, ..) => Some(payload.model_step_id)
-    ExecuteTool(payload~, ..) => Some(payload.model_step_id)
-    CancelOutstanding(..) => None
   }
 }

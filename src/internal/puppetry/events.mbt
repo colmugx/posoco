@@ -19,12 +19,6 @@ pub(all) struct EventEnvelope {
 }
 
 ///|
-pub extend EventEnvelope with Eq::{not_equal, equal}
-
-///|
-pub extend EventEnvelope with Debug::{to_repr}
-
-///|
 pub fn EventEnvelope::run_id(self : EventEnvelope) -> RunId {
   self.run_id
 }
@@ -45,16 +39,9 @@ pub fn EventEnvelope::event(self : EventEnvelope) -> KernelEvent {
 }
 
 ///|
-/// Whether this envelope wraps a terminal event (RunCompleted /
-/// RunFailed / RunCancelled).
-pub fn EventEnvelope::is_terminal(self : EventEnvelope) -> Bool {
-  self.event.is_terminal()
-}
-
-///|
 /// Construct an envelope. Internal — only the Puppet dispatcher builds
 /// envelopes (it owns the seq counter).
-pub fn EventEnvelope::EventEnvelope(
+fn EventEnvelope::EventEnvelope(
   run_id~ : RunId,
   turn_id~ : TurnId,
   session_id~ : SessionId,
@@ -67,7 +54,7 @@ pub fn EventEnvelope::EventEnvelope(
 }
 
 ///|
-pub extend EventEnvelope with Show::{to_string, output}
+pub extend EventEnvelope with Show::{to_string}
 
 ///|
 pub impl Show for EventEnvelope with fn to_string(self : EventEnvelope) -> String {
@@ -98,9 +85,6 @@ pub(all) suberror SubscriberError {
 }
 
 ///|
-pub extend SubscriberError with Show::{output}
-
-///|
 pub impl Show for SubscriberError with fn to_string(self : SubscriberError) -> String {
   match self {
     Internal(subscriber_id~, detail~) => "Internal(\{subscriber_id}: \{detail})"
@@ -110,50 +94,6 @@ pub impl Show for SubscriberError with fn to_string(self : SubscriberError) -> S
 }
 
 ///|
-/// Default subscriber that drops every event. Useful as a baseline
-/// and as a baseline for tests.
-pub(all) struct NoopSubscriber {
-  id : String
-}
-
-///|
-pub fn NoopSubscriber::NoopSubscriber() -> NoopSubscriber {
-  { id: "noop_subscriber", }
-}
-
-///|
-pub fn NoopSubscriber::with_id(id : String) -> NoopSubscriber {
-  { id, }
-}
-
-///|
-pub extend NoopSubscriber with EventSubscriber::{
-  on_event,
-  provenance,
-  subscriber_id,
-}
-
-///|
-pub impl EventSubscriber for NoopSubscriber with fn subscriber_id(self) -> String {
-  self.id
-}
-
-///|
-pub impl EventSubscriber for NoopSubscriber with fn provenance(_self) -> String {
-  "noop"
-}
-
-///|
-pub impl EventSubscriber for NoopSubscriber with fn on_event(
-  _self,
-  _envelope : EventEnvelope,
-) -> Unit raise SubscriberError {
-  ()
-}
-
-///|
-/// Post-commit event dispatcher. Holds the per-run seq counter and the
-/// subscriber list. The Puppet constructs one dispatcher per Run; seq
 pub struct EventDispatcher {
   subscribers : Array[&EventSubscriber]
   /// Per-run seq counter. Incremented before each dispatch.
@@ -168,7 +108,7 @@ pub struct EventDispatcher {
 }
 
 ///|
-pub fn EventDispatcher::EventDispatcher(
+fn EventDispatcher::EventDispatcher(
   run_id : RunId,
   turn_id : TurnId,
   session_id : SessionId,
@@ -187,22 +127,11 @@ pub fn EventDispatcher::EventDispatcher(
 /// Register a subscriber. Subscribers are dispatched in registration order.
 /// Must be called BEFORE any dispatch (the dispatcher does not support
 /// concurrent subscription during a run).
-pub fn EventDispatcher::register(
+fn EventDispatcher::register(
   self : EventDispatcher,
   subscriber : &EventSubscriber,
 ) -> Unit {
   self.subscribers.push(subscriber)
-}
-
-///|
-pub fn EventDispatcher::subscriber_count(self : EventDispatcher) -> Int32 {
-  self.subscribers.length()
-}
-
-///|
-/// Current seq counter value (next envelope gets this seq).
-pub fn EventDispatcher::next_seq(self : EventDispatcher) -> Int32 {
-  self.next_seq
 }
 
 ///|

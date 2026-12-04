@@ -12,12 +12,6 @@ pub(all) struct StartedDetails {
 }
 
 ///|
-pub extend StartedDetails with Eq::{not_equal, equal}
-
-///|
-pub extend StartedDetails with Debug::{to_repr}
-
-///|
 /// Suspension requirement — what the host must satisfy before sending
 /// `Resume`. Only in-process resume is exercised; cross-process durability
 /// is out of scope. The Kernel never interprets the payload.
@@ -30,12 +24,6 @@ pub(all) struct SuspensionRequirement {
   /// does not interpret this; the durable encoding is out of scope.
   payload : Json
 }
-
-///|
-pub extend SuspensionRequirement with Eq::{not_equal, equal}
-
-///|
-pub extend SuspensionRequirement with Debug::{to_repr}
 
 // KernelEvent ADT
 
@@ -163,15 +151,6 @@ pub(all) enum KernelEvent {
   /// Cancelled termination. Exactly once per Run.
   RunCancelled(reason~ : CancelReason)
 }
-
-///|
-pub extend KernelEvent with Show::{output}
-
-///|
-pub extend KernelEvent with Eq::{not_equal, equal}
-
-///|
-pub extend KernelEvent with Debug::{to_repr}
 
 ///|
 /// Single-line summary, used by `Show` and any debug surface. Excludes raw

@@ -12,15 +12,6 @@ pub(all) enum Phase {
 }
 
 ///|
-pub extend Phase with Eq::{not_equal, equal}
-
-///|
-pub extend Phase with Debug::{to_repr}
-
-///|
-pub extend Phase with Show::{output}
-
-///|
 pub impl Show for Phase with fn to_string(self : Phase) -> String {
   match self {
     Initializing => "Initializing"
@@ -43,15 +34,6 @@ pub(all) enum RunOutcome {
   Failed(reason~ : FailureReason)
   Cancelled(reason~ : CancelReason)
 }
-
-///|
-pub extend RunOutcome with Eq::{not_equal, equal}
-
-///|
-pub extend RunOutcome with Debug::{to_repr}
-
-///|
-pub extend RunOutcome with Show::{output}
 
 ///|
 pub impl Show for RunOutcome with fn to_string(self : RunOutcome) -> String {
@@ -273,7 +255,7 @@ pub fn RunState::run_id(self : RunState) -> RunId {
 }
 
 ///|
-pub fn RunState::session_id(self : RunState) -> SessionId {
+fn RunState::session_id(self : RunState) -> SessionId {
   self.session_id
 }
 
@@ -337,18 +319,9 @@ pub fn RunState::suspension_requirement(
 }
 
 ///|
-pub fn RunState::budget(self : RunState) -> Budget {
+fn RunState::budget(self : RunState) -> Budget {
   self.budget
 }
-
-///|
-pub extend RunState with Show::{output}
-
-///|
-pub extend RunState with Eq::{not_equal, equal}
-
-///|
-pub extend RunState with Debug::{to_repr}
 
 ///|
 pub impl Show for RunState with fn to_string(self : RunState) -> String {
