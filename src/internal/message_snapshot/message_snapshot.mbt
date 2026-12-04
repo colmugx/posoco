@@ -6,8 +6,8 @@ pub fn snapshot_json(value : Json) -> Json {
     Array(items) => Json::array(items.map(snapshot_json))
     Object(fields) => {
       let snapshot : Map[String, Json] = Map::from_array([])
-      for key in fields.keys() {
-        snapshot[key] = snapshot_json(fields[key])
+      for key, val in fields {
+        snapshot[key] = snapshot_json(val)
       }
       Json::object(snapshot)
     }
@@ -97,8 +97,8 @@ pub fn snapshot_messages(
 ///|
 pub fn snapshot_metadata(metadata : Map[String, Json]) -> Map[String, Json] {
   let snapshot : Map[String, Json] = Map::from_array([])
-  for key in metadata.keys() {
-    snapshot[key] = snapshot_json(metadata[key])
+  for key, val in metadata {
+    snapshot[key] = snapshot_json(val)
   }
   snapshot
 }

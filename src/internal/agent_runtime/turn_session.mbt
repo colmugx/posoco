@@ -343,7 +343,7 @@ fn transcript_save_operation(
   initial_messages : Array[@kernel.Message],
   current_turn_start : Int32,
 ) -> String {
-  let final_messages = transcript.messages_snapshot()
+  let final_messages = transcript.messages
   let initial_len = current_turn_start + 1
   if final_messages.length() >= initial_len &&
     messages_prefix_equal(final_messages, initial_messages, initial_len) {
@@ -363,18 +363,14 @@ async fn AgentRuntime::save_turn_transcript(
   current_turn_start : Int32,
   run_id : String,
 ) -> Unit raise @error.AgentError {
-  let final_messages = @message_snapshot.snapshot_messages(
-    transcript.messages_snapshot(),
-  )
+  let raw_messages = transcript.messages
   let base_metadata = @message_snapshot.snapshot_metadata(metadata)
   let metadata = self.metadata_with_context_state(session_id, metadata)
   let metadata = self.task_runtime.metadata_with_applied_outcomes(
     session_id, metadata,
   )
   match
-    self.core_facts.record_terminal(
-      session_id, run_id, final_messages, metadata,
-    ) {
+    self.core_facts.record_terminal(session_id, run_id, raw_messages, metadata) {
     Ok(_) => ()
     Err(detail) =>
       emit_secondary_failure(self.events, "core_shadow_terminal", detail)
@@ -394,8 +390,8 @@ async fn AgentRuntime::save_turn_transcript(
     transcript_save_operation(transcript, initial_messages, current_turn_start)
   }
   if operation == "final_append" {
-    let tail = if cursor < final_messages.length() {
-      @message_snapshot.snapshot_messages(final_messages[cursor:].to_owned())
+    let tail = if cursor < raw_messages.length() {
+      @message_snapshot.snapshot_messages(raw_messages[cursor:].to_owned())
     } else {
       []
     }
@@ -406,6 +402,7 @@ async fn AgentRuntime::save_turn_transcript(
     }
   } else {
     // Rewrite, fork, or compact: rewrite the whole persisted session.
+    let final_messages = @message_snapshot.snapshot_messages(raw_messages)
     @session_output.save_all(
       self.sessions,
       session_id,

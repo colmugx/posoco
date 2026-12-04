@@ -22,6 +22,7 @@ priv struct CoreVersion {
 ///|
 priv struct CoreSessionVersions {
   versions : Array[CoreVersion]
+  mut head : Array[@kernel.Message]
 }
 
 ///|
@@ -86,15 +87,17 @@ fn CoreVersionStore::record_full(
   if self.sessions.contains(sid) {
     raise SessionExists(sid~)
   }
+  let snap = @message_snapshot.snapshot_messages(messages)
   self.sessions[sid] = {
     versions: [
       {
-        body: Full(messages=@message_snapshot.snapshot_messages(messages)),
+        body: Full(messages=snap),
         metadata: @message_snapshot.snapshot_metadata(metadata),
-        length: messages.length(),
+        length: snap.length(),
         source: None,
       },
     ],
+    head: snap.copy(),
   }
   0
 }
@@ -111,15 +114,17 @@ fn CoreVersionStore::record_derived_content(
   if self.sessions.contains(sid) {
     raise SessionExists(sid~)
   }
+  let snap = @message_snapshot.snapshot_messages(messages)
   self.sessions[sid] = {
     versions: [
       {
-        body: Full(messages=@message_snapshot.snapshot_messages(messages)),
+        body: Full(messages=snap),
         metadata: @message_snapshot.snapshot_metadata(metadata),
-        length: messages.length(),
+        length: snap.length(),
         source: Some(source),
       },
     ],
+    head: snap.copy(),
   }
   0
 }
@@ -137,10 +142,14 @@ fn CoreVersionStore::append(
   }
   let previous = lineage.versions[lineage.versions.length() - 1]
   let version = lineage.versions.length()
+  let snap_tail = @message_snapshot.snapshot_messages(messages)
+  for msg in snap_tail {
+    lineage.head.push(msg)
+  }
   lineage.versions.push({
-    body: Append(tail=@message_snapshot.snapshot_messages(messages)),
+    body: Append(tail=snap_tail),
     metadata: @message_snapshot.snapshot_metadata(metadata),
-    length: previous.length + messages.length(),
+    length: previous.length + snap_tail.length(),
     source: previous.source,
   })
   version
@@ -159,10 +168,12 @@ fn CoreVersionStore::rewrite(
   }
   let previous = lineage.versions[lineage.versions.length() - 1]
   let version = lineage.versions.length()
+  let snap = @message_snapshot.snapshot_messages(messages)
+  lineage.head = snap.copy()
   lineage.versions.push({
-    body: Full(messages=@message_snapshot.snapshot_messages(messages)),
+    body: Full(messages=snap),
     metadata: @message_snapshot.snapshot_metadata(metadata),
-    length: messages.length(),
+    length: snap.length(),
     source: previous.source,
   })
   version
@@ -186,32 +197,10 @@ fn CoreVersionStore::head_messages_readonly(
   self : CoreVersionStore,
   sid : String,
 ) -> Array[@kernel.Message] raise CoreVersionError {
-  let lineage = match self.sessions.get(sid) {
-    Some(lineage) => lineage
+  match self.sessions.get(sid) {
+    Some(lineage) => lineage.head
     None => raise UnknownSession(sid~)
   }
-  let version = lineage.versions.length() - 1
-  let chunks : Array[Array[@kernel.Message]] = []
-  let mut index = version
-  while index >= 0 {
-    match lineage.versions[index].body {
-      Full(messages~) => {
-        chunks.push(messages)
-        break
-      }
-      Append(tail~) => {
-        chunks.push(tail)
-        index = index - 1
-      }
-    }
-  }
-  let messages : Array[@kernel.Message] = []
-  for i in (chunks.length() - 1)>=..0 {
-    for message in chunks[i] {
-      messages.push(message)
-    }
-  }
-  messages
 }
 
 ///|
@@ -226,6 +215,14 @@ fn CoreVersionStore::materialize(
   }
   if version < 0 || version >= lineage.versions.length() {
     raise UnknownVersion(sid~, version~)
+  }
+  if version == lineage.versions.length() - 1 {
+    return {
+      messages: @message_snapshot.snapshot_messages(lineage.head),
+      metadata: @message_snapshot.snapshot_metadata(
+        lineage.versions[version].metadata,
+      ),
+    }
   }
   let chunks : Array[Array[@kernel.Message]] = []
   let mut index = version

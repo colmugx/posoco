@@ -200,10 +200,7 @@ pub impl @puppetry.EventSubscriber for EventProjection with fn on_event(
         if self.pending_calls.get(call.call_id.to_string()) is Some(pending) {
           pending.started = true
         }
-        self.emit(
-          Some(scope),
-          ToolCallStarted(call=@message_snapshot.snapshot_tool_call(call)),
-        )
+        self.emit(Some(scope), ToolCallStarted(call~))
       }
     ModelStepStarted(..) => self.emit(Some(scope), ModelRequestStarted)
     ModelStepCompleted(completion~, ..) => {
@@ -229,12 +226,8 @@ pub impl @puppetry.EventSubscriber for EventProjection with fn on_event(
     }
     ToolBatchStarted(calls~, ..) =>
       for call in calls {
-        let snapshot = @message_snapshot.snapshot_tool_call(call)
-        self.pending_calls[snapshot.call_id.to_string()] = {
-          call: snapshot,
-          started: false,
-        }
-        self.emit(Some(scope), ToolCallPending(snapshot))
+        self.pending_calls[call.call_id.to_string()] = { call, started: false, }
+        self.emit(Some(scope), ToolCallPending(call))
       }
     ToolCompleted(call~, outcome~, ..) =>
       self.emit_tool_result(scope, call, outcome)

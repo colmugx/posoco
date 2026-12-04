@@ -89,7 +89,7 @@ pub fn RecordingSessionPort::fail_load(
 pub fn RecordingSessionPort::fail_save(
   self : RecordingSessionPort,
   id : String,
-) -> Unit {
+  ) -> Unit {
   self.save_failures.push(id)
 }
 
@@ -275,15 +275,14 @@ pub impl @port.SessionPort for RecordingSessionPort with fn append_messages(
   let result : Result[Unit, @error.SessionError] = match self.guard_save(id) {
     Some(e) => Err(e)
     None => {
-      let session = match self.store.get(id) {
-        Some(s) => snapshot_session(s.messages, s.metadata)
-        None => { messages: [], metadata: Map::from_array([]), }
+      let (merged, metadata) = match self.store.get(id) {
+        Some(s) => (s.messages.copy(), s.metadata)
+        None => ([], Map::from_array([]))
       }
-      let merged = session.messages.copy()
       for msg in msg_copy {
-        merged.push(msg)
+        merged.push(@message_snapshot.snapshot_message(msg))
       }
-      self.store[id] = { messages: merged, metadata: session.metadata, }
+      self.store[id] = { messages: merged, metadata, }
       Ok(())
     }
   }
@@ -358,9 +357,10 @@ pub impl @port.SessionPort for RecordingSessionPort with fn checkpoint(
   id : String,
   checkpoint : @port.SessionCheckpoint,
 ) -> Unit raise @error.SessionError {
+  let snapped_msgs = @message_snapshot.snapshot_messages(checkpoint.messages)
   let checkpoint_copy : @port.SessionCheckpoint = {
     from_index: checkpoint.from_index,
-    messages: @message_snapshot.snapshot_messages(checkpoint.messages),
+    messages: snapped_msgs,
     metadata: match checkpoint.metadata {
       Some(value) => Some(@message_snapshot.snapshot_metadata(value))
       None => None
@@ -369,17 +369,16 @@ pub impl @port.SessionPort for RecordingSessionPort with fn checkpoint(
   let result : Result[Unit, @error.SessionError] = match self.guard_save(id) {
     Some(e) => Err(e)
     None => {
-      let session = match self.store.get(id) {
-        Some(value) => snapshot_session(value.messages, value.metadata)
-        None => { messages: [], metadata: Map::from_array([]), }
+      let (merged, existing_meta) = match self.store.get(id) {
+        Some(value) => (value.messages.copy(), value.metadata)
+        None => ([], Map::from_array([]))
       }
-      let merged = session.messages.copy()
-      for message in checkpoint.messages {
-        merged.push(@message_snapshot.snapshot_message(message))
+      for message in snapped_msgs {
+        merged.push(message)
       }
       let metadata = match checkpoint.metadata {
         Some(value) => @message_snapshot.snapshot_metadata(value)
-        None => session.metadata
+        None => existing_meta
       }
       self.store[id] = { messages: merged, metadata, }
       Ok(())

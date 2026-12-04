@@ -240,7 +240,7 @@ fn reduce_cancel_tool_facts(
     state.transcript(),
     state.tool_call_positions,
     staged,
-    state.tool_results_snapshot(),
+    state.tool_results,
   )
   let with_facts = state
     .transition(

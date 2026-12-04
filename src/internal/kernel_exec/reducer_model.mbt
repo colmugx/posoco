@@ -15,7 +15,7 @@ pub fn run_model_step(
       let effect_id = state.next_effect_id()
       let payload : CallModelPayload = {
         model_step_id: step_id,
-        messages: FixedArray::from_array(state.transcript().messages_snapshot()),
+        messages: FixedArray::from_array(state.transcript().messages),
         catalog_version: catalog.version(),
         call_options,
       }
@@ -239,11 +239,11 @@ fn reduce_model_completed_with_tools(
   let events : Array[KernelEvent] = [step_completed]
   let effects : Array[Effect] = []
   let mut transcript = initial_transcript
-  let mut tool_results = state.tool_results_snapshot()
+  let mut tool_results : Array[(@kernel.CallId, @kernel.ToolOutcome)]? = None
   // Source-position ledger for the current wave: built once here, used for
   // all tool completions in this wave instead of rescanning per result.
-  let tool_call_positions = build_tool_call_ledger(transcript)
   let calls = completion.tool_calls()
+  let tool_call_positions = build_tool_call_ledger_for_calls(calls)
   let seen : Map[String, Unit] = Map::from_array([])
   let rejected_calls : Array[@kernel.ToolCall] = []
   let rejected_outcomes : Array[@kernel.ToolOutcome] = []
@@ -258,12 +258,16 @@ fn reduce_model_completed_with_tools(
     seen[id_str] = ()
     match classify_rejected_outcome(catalog, call) {
       Some(outcome) => {
+        let current_results = match tool_results {
+          Some(r) => r
+          None => state.tool_results_snapshot()
+        }
         let updated = record_rejected_call(
-          transcript, tool_call_positions, tool_results, call, outcome, rejected_calls,
+          transcript, tool_call_positions, current_results, call, outcome, rejected_calls,
           rejected_outcomes,
         )
         transcript = updated.0
-        tool_results = updated.1
+        tool_results = Some(updated.1)
       }
       None =>
         match catalog.find(call.name) {
@@ -316,7 +320,10 @@ fn reduce_model_completed_with_tools(
       tool_call_positions=Map::from_array([]),
       suspension_requirement=None,
     )
-    let next_state = next_state.with_tool_results(tool_results)
+    let next_state = match tool_results {
+      Some(r) => next_state.with_tool_results(r)
+      None => next_state
+    }
     return reduce_output(next_state, [], events)
   }
   let next_tool_consumed = bump_tool_batch(next_consumed, effects.length())
@@ -365,7 +372,10 @@ fn reduce_model_completed_with_tools(
     tool_call_positions~,
     suspension_requirement=None,
   )
-  let next_state = next_state.with_tool_results(tool_results)
+  let next_state = match tool_results {
+    Some(r) => next_state.with_tool_results(r)
+    None => next_state
+  }
   reduce_output(next_state, effects.copy(), events)
 }
 

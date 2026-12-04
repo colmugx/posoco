@@ -48,6 +48,25 @@ async fn SessionCheckpointSubscriber::checkpoint_committed_messages(
   }
   let cursor = self.progress.cursor_or_zero(session_id)
   errdefer self.progress.mark_dirty(session_id)
+  if self.stores.length() == 1 {
+    let checkpoint : @port.SessionCheckpoint = {
+      from_index: cursor,
+      messages: @message_snapshot.snapshot_messages(messages),
+      metadata: None,
+    }
+    self.stores[0].checkpoint(session_id, checkpoint) catch {
+      error =>
+        raise Internal(
+          subscriber_id="agent_session_checkpoint",
+          detail="session_id=" +
+            @diagnostic.safe_error_label(session_id) +
+            "; " +
+            error.to_string(),
+        )
+    }
+    self.progress.set_cursor(session_id, cursor + messages.length())
+    return
+  }
   let results : Array[Result[Unit, @error.SessionError]] = @async.all(
     self.stores.map(fn(store) {
       () => {

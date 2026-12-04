@@ -143,7 +143,7 @@ fn reduce_tool_completed(
       state.transcript(),
       state.tool_call_positions,
       staged,
-      state.tool_results_snapshot(),
+      state.tool_results,
     )
     let next_state = state.transition(
       phase=ReadyForModel,
@@ -173,7 +173,7 @@ fn reduce_tool_completed(
     budget_consumed=state.budget_consumed(),
     outcome=None,
     completed_tool_results=staged,
-    tool_call_positions=state.tool_call_positions.copy(),
+    tool_call_positions=state.tool_call_positions,
     suspension_requirement=None,
   )
   reduce_output(next_state, [], events)
@@ -290,7 +290,7 @@ fn reduce_tool_failed(
       state.transcript(),
       state.tool_call_positions,
       staged,
-      state.tool_results_snapshot(),
+      state.tool_results,
     )
     let next_state = state.transition(
       phase=ReadyForModel,
@@ -320,7 +320,7 @@ fn reduce_tool_failed(
     budget_consumed=state.budget_consumed(),
     outcome=None,
     completed_tool_results=staged,
-    tool_call_positions=state.tool_call_positions.copy(),
+    tool_call_positions=state.tool_call_positions,
     suspension_requirement=None,
   )
   reduce_output(next_state, [], events)
@@ -420,7 +420,7 @@ fn insert_tool_result_in_source_order(
     let existing_position = match
       tool_call_positions.get(existing_call_id.to_string()) {
       Some(position) => position
-      None => target_position + existing.length() + 1
+      None => -1
     }
     if !inserted && existing_position > target_position {
       out.push((call_id, outcome))
@@ -486,12 +486,23 @@ fn sort_result_records_by_position(
 }
 
 ///|
+fn build_tool_call_ledger_for_calls(
+  calls : Array[@kernel.ToolCall],
+) -> Map[String, Int32] {
+  let ledger = Map::from_array([])
+  for i, call in calls {
+    ledger[call.call_id.to_string()] = i
+  }
+  ledger
+}
+
+///|
 fn build_tool_call_ledger(
   transcript : @kernel.Transcript,
 ) -> Map[String, Int32] {
   let ledger = Map::from_array([])
   let mut position = 0
-  for message in transcript.messages_snapshot() {
+  for message in transcript.messages {
     match message {
       AssistantMessage(tool_calls~, ..) =>
         for call in tool_calls {
@@ -509,20 +520,14 @@ fn find_owning_assistant_index(
   messages : Array[@kernel.Message],
   staged : Map[String, (@kernel.ToolName, @kernel.ToolOutcome, Int32)],
 ) -> Int32? {
-  for i, message in messages {
-    match message {
-      AssistantMessage(tool_calls~, ..) => {
-        let mut matched = false
+  for i in (messages.length() - 1)>=..0 {
+    match messages[i] {
+      AssistantMessage(tool_calls~, ..) =>
         for call in tool_calls {
           if staged.contains(call.call_id.to_string()) {
-            matched = true
-            break
+            return Some(i)
           }
         }
-        if matched {
-          return Some(i)
-        }
-      }
       _ => ()
     }
   }
@@ -534,7 +539,7 @@ fn commit_tool_wave(
   transcript : @kernel.Transcript,
   ledger : Map[String, Int32],
   staged : Map[String, (@kernel.ToolName, @kernel.ToolOutcome, Int32)],
-  existing_tool_results : Array[(@kernel.CallId, @kernel.ToolOutcome)],
+  existing_tool_results : FixedArray[(@kernel.CallId, @kernel.ToolOutcome)],
 ) -> (@kernel.Transcript, Array[(@kernel.CallId, @kernel.ToolOutcome)]) {
   // Sort staged results by source position; missing positions sort to the end.
   let staged_records : Array[
@@ -548,9 +553,11 @@ fn commit_tool_wave(
   }
   sort_tool_records_by_position(staged_records)
 
-  let messages = transcript.messages_snapshot()
+  let messages = transcript.messages
   let new_messages : Array[@kernel.Message] = []
-  match find_owning_assistant_index(messages, staged) {
+  let owning_idx = find_owning_assistant_index(messages, staged)
+  let mut fast_append_results = false
+  match owning_idx {
     Some(idx) => {
       for i in 0..<=idx {
         new_messages.push(messages[i])
@@ -578,14 +585,24 @@ fn commit_tool_wave(
           }
         }
       }
-      let combined = existing_tool_records.copy()
-      for record in staged_records {
-        combined.push(record)
-      }
-      sort_tool_records_by_position(combined)
-      for record in combined {
-        let (call_id, tool_name, outcome, _) = record
-        new_messages.push(ToolMessage(call_id~, tool_name~, outcome~))
+      if existing_tool_records.is_empty() {
+        if idx == messages.length() - 1 {
+          fast_append_results = true
+        }
+        for record in staged_records {
+          let (call_id, tool_name, outcome, _) = record
+          new_messages.push(ToolMessage(call_id~, tool_name~, outcome~))
+        }
+      } else {
+        let combined = existing_tool_records.copy()
+        for record in staged_records {
+          combined.push(record)
+        }
+        sort_tool_records_by_position(combined)
+        for record in combined {
+          let (call_id, tool_name, outcome, _) = record
+          new_messages.push(ToolMessage(call_id~, tool_name~, outcome~))
+        }
       }
       // Append remaining messages (e.g. rewrites after the assistant).
       for i in remaining_start..<messages.length() {
@@ -604,26 +621,48 @@ fn commit_tool_wave(
     }
   }
 
-  // Merge existing results with the staged ones in global source order.
-  let combined_results : Array[(@kernel.CallId, @kernel.ToolOutcome, Int32)] = []
-  for record in existing_tool_results {
-    let (call_id, outcome) = record
-    let pos = match ledger.get(call_id.to_string()) {
-      Some(p) => p
-      None => missing_tool_position
-    }
-    combined_results.push((call_id, outcome, pos))
-  }
-  for record in staged_records {
-    let (call_id, tool_name, outcome, pos) = record
-    ignore(tool_name)
-    combined_results.push((call_id, outcome, pos))
-  }
-  sort_result_records_by_position(combined_results)
   let new_tool_results : Array[(@kernel.CallId, @kernel.ToolOutcome)] = []
-  for record in combined_results {
-    let (call_id, outcome, _) = record
-    new_tool_results.push((call_id, outcome))
+  if fast_append_results {
+    for record in existing_tool_results {
+      new_tool_results.push(record)
+    }
+    for record in staged_records {
+      let (call_id, _, outcome, _) = record
+      new_tool_results.push((call_id, outcome))
+    }
+  } else {
+    // Merge existing results with the staged ones in global source order.
+    let combined_results : Array[(@kernel.CallId, @kernel.ToolOutcome, Int32)] = []
+    let mut already_ordered = true
+    let mut prev_pos : Int32 = -1
+    for idx_rec, record in existing_tool_results {
+      let (call_id, outcome) = record
+      let pos = match ledger.get(call_id.to_string()) {
+        Some(p) => p
+        None => idx_rec - existing_tool_results.length()
+      }
+      if pos < prev_pos {
+        already_ordered = false
+      }
+      prev_pos = pos
+      combined_results.push((call_id, outcome, pos))
+    }
+    for record in staged_records {
+      let (call_id, tool_name, outcome, pos) = record
+      ignore(tool_name)
+      if pos < prev_pos {
+        already_ordered = false
+      }
+      prev_pos = pos
+      combined_results.push((call_id, outcome, pos))
+    }
+    if !already_ordered {
+      sort_result_records_by_position(combined_results)
+    }
+    for record in combined_results {
+      let (call_id, outcome, _) = record
+      new_tool_results.push((call_id, outcome))
+    }
   }
   (@kernel.Transcript::from_array(new_messages), new_tool_results)
 }
