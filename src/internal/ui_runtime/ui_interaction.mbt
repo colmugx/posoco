@@ -219,6 +219,7 @@ fn UiRuntime::create_interaction(
   self.interactions[key] = { snapshot, outcome: None, waiters: 0, }
   self.pending_order.push(key)
   self.interaction_order.push(key)
+  self.evict_interactions()
   self.push_interaction_change(
     Opened(snapshot=ui_copy_interaction_snapshot(snapshot)),
   )
@@ -613,5 +614,6 @@ fn UiRuntime::settle_all_interactions_closed(self : UiRuntime) -> Unit {
     }
   }
   self.pending_order.clear()
+  self.evict_interactions()
   self.interaction_wake.broadcast()
 }

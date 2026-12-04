@@ -10,12 +10,6 @@ pub(all) struct ChatOptions {
 }
 
 ///|
-pub extend ChatOptions with Eq::{not_equal, equal}
-
-///|
-pub extend ChatOptions with Debug::{to_repr}
-
-///|
 /// Streaming mode for `ModelPort::chat`. See trait doc.
 ///
 /// `NoStream` lets the modelport skip chunk wire-format work entirely (no SSE
@@ -26,18 +20,4 @@ pub extend ChatOptions with Debug::{to_repr}
 pub(all) enum StreamMode {
   NoStream
   Stream((StreamChunk) -> Unit)
-}
-
-///|
-pub extend StreamMode with Debug::{to_repr}
-
-///|
-pub extend StreamMode with Show::{to_string, output}
-
-///|
-pub impl Show for StreamMode with fn to_string(self : StreamMode) -> String {
-  match self {
-    NoStream => "NoStream"
-    Stream(_) => "Stream(<callback>)"
-  }
 }

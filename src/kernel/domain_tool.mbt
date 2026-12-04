@@ -19,12 +19,6 @@ pub(all) enum ExecutionPolicy {
 }
 
 ///|
-pub extend ExecutionPolicy with Eq::{not_equal, equal}
-
-///|
-pub extend ExecutionPolicy with Debug::{to_repr}
-
-///|
 pub extend ExecutionPolicy with Show::{output}
 
 ///|
@@ -44,15 +38,6 @@ pub impl Show for ExecutionPolicy with fn to_string(self : ExecutionPolicy) -> S
 pub(all) struct OwnerId {
   value : String
 }
-
-///|
-pub extend OwnerId with Eq::{not_equal, equal}
-
-///|
-pub extend OwnerId with Hash::{hash, hash_combine}
-
-///|
-pub extend OwnerId with Debug::{to_repr}
 
 ///|
 pub fn OwnerId::checked(value : String) -> Result[OwnerId, String] {
@@ -83,12 +68,7 @@ pub(all) enum ToolExposure {
 }
 
 ///|
-pub extend ToolExposure with Eq::{equal, not_equal}
-
-///|
-pub extend ToolExposure with Debug::{to_repr}
-
-///|
+#inline
 pub fn ToolExposure::narrow(
   self : ToolExposure,
   other : ToolExposure,
@@ -117,12 +97,6 @@ pub(all) struct ToolDef {
 }
 
 ///|
-pub extend ToolDef with Eq::{not_equal, equal}
-
-///|
-pub extend ToolDef with Debug::{to_repr}
-
-///|
 /// Internal builder used by the catalog. Most fields are required; provenance
 /// is optional. The catalog builder (T05) validates the schema and policy
 /// before constructing this, so by the time a `ToolDef` reaches the
@@ -137,14 +111,6 @@ pub fn ToolDef::ToolDef(
   exposure~ : ToolExposure = Direct,
 ) -> ToolDef {
   { name, description, input_schema, owner, policy, provenance, exposure, }
-}
-
-///|
-pub extend ToolDef with Show::{to_string, output}
-
-///|
-pub impl Show for ToolDef with fn to_string(self : ToolDef) -> String {
-  "Tool(\{self.name.to_string()} @ \{self.owner.to_string()}, policy=\{self.policy.to_string()})"
 }
 
 ///|
@@ -164,13 +130,7 @@ pub(all) struct SchemaDiagnostic {
 }
 
 ///|
-pub extend SchemaDiagnostic with Eq::{not_equal, equal}
-
-///|
-pub extend SchemaDiagnostic with Debug::{to_repr}
-
-///|
-pub extend SchemaDiagnostic with Show::{to_string, output}
+pub extend SchemaDiagnostic with Show::{to_string}
 
 ///|
 pub impl Show for SchemaDiagnostic with fn to_string(self : SchemaDiagnostic) -> String {

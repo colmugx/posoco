@@ -13,12 +13,6 @@ pub(all) struct Session {
 }
 
 ///|
-pub extend Session with Eq::{not_equal, equal}
-
-///|
-pub extend Session with Debug::{to_repr}
-
-///|
 /// Metadata key under which a session's parent thread id is stored. Absent
 /// for threads created via the `new` command (fresh, no parent). Present
 /// when this session was forked from another thread (user-initiated
@@ -54,15 +48,6 @@ pub(all) enum ContextReadingSource {
 }
 
 ///|
-pub extend ContextReadingSource with Eq::{not_equal, equal}
-
-///|
-pub extend ContextReadingSource with Debug::{to_repr}
-
-///|
-pub extend ContextReadingSource with Show::{to_string, output}
-
-///|
 pub impl Show for ContextReadingSource with fn to_string(
   self : ContextReadingSource,
 ) -> String {
@@ -86,15 +71,6 @@ pub(all) struct ContextState {
   source : ContextReadingSource
   reading_message_count : Int32
 }
-
-///|
-pub extend ContextState with Eq::{not_equal, equal}
-
-///|
-pub extend ContextState with Debug::{to_repr}
-
-///|
-pub extend ContextState with Show::{to_string, output}
 
 ///|
 pub impl Show for ContextState with fn to_string(self : ContextState) -> String {
@@ -242,9 +218,6 @@ pub(all) struct CompactOutcome {
 }
 
 ///|
-pub extend CompactOutcome with Eq::{not_equal, equal}
-
-///|
 #derive(Eq, Debug)
 pub(all) struct ForkOutcome {
   parent_session_id : String
@@ -254,24 +227,12 @@ pub(all) struct ForkOutcome {
 }
 
 ///|
-pub extend ForkOutcome with Eq::{not_equal, equal}
-
-///|
-pub extend ForkOutcome with Debug::{to_repr}
-
-///|
 #derive(Eq, Debug)
 pub(all) struct RewindOutcome {
   session_id : String
   messages_before : Int32
   messages_after : Int32
 }
-
-///|
-pub extend RewindOutcome with Eq::{not_equal, equal}
-
-///|
-pub extend RewindOutcome with Debug::{to_repr}
 
 ///|
 /// Read the parent thread id from a session's metadata. Returns `None` when
@@ -341,12 +302,6 @@ pub(all) struct EventScope {
 }
 
 ///|
-pub extend EventScope with Eq::{not_equal, equal}
-
-///|
-pub extend EventScope with Debug::{to_repr}
-
-///|
 /// Which Agent-owned tool-catalog fact `ToolCatalogChanged` reports. These are
 /// composition/publication facts, not reducer-journal facts: the default
 /// `InMemoryJournal` does not persist them.
@@ -363,13 +318,7 @@ pub(all) enum ToolCatalogChange {
 }
 
 ///|
-pub extend ToolCatalogChange with Eq::{not_equal, equal}
-
-///|
-pub extend ToolCatalogChange with Debug::{to_repr}
-
-///|
-pub extend ToolCatalogChange with Show::{to_string, output}
+pub extend ToolCatalogChange with Show::{to_string}
 
 ///|
 pub impl Show for ToolCatalogChange with fn to_string(self : ToolCatalogChange) -> String {
@@ -406,12 +355,6 @@ pub(all) struct ToolCatalogChangedPayload {
 }
 
 ///|
-pub extend ToolCatalogChangedPayload with Eq::{not_equal, equal}
-
-///|
-pub extend ToolCatalogChangedPayload with Debug::{to_repr}
-
-///|
 /// Boundary at which a queued user message was (or was not) applied to the
 /// transcript. `Step` folds the message in between model steps of the running
 /// turn (mid-turn steering); `Turn` holds it for the turn boundary so it
@@ -421,15 +364,6 @@ pub(all) enum MessageDeliveryKind {
   Step
   Turn
 }
-
-///|
-pub extend MessageDeliveryKind with Eq::{not_equal, equal}
-
-///|
-pub extend MessageDeliveryKind with Debug::{to_repr}
-
-///|
-pub extend MessageDeliveryKind with Show::{to_string, output}
 
 ///|
 pub impl Show for MessageDeliveryKind with fn to_string(
@@ -575,13 +509,7 @@ pub(all) enum TurnEvent {
 }
 
 ///|
-pub extend TurnEvent with Show::{to_string, output}
-
-///|
-pub extend TurnEvent with Eq::{not_equal, equal}
-
-///|
-pub extend TurnEvent with Debug::{to_repr}
+pub extend TurnEvent with Show::{to_string}
 
 ///|
 pub impl Show for TurnEvent with fn to_string(self : TurnEvent) -> String {
@@ -650,9 +578,3 @@ pub(all) struct TurnResult {
   tool_results : Array[@kernel.ToolOutcome]
   final_session_id : String
 }
-
-///|
-pub extend TurnResult with Eq::{not_equal, equal}
-
-///|
-pub extend TurnResult with Debug::{to_repr}

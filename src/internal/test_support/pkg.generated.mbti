@@ -21,8 +21,6 @@ pub fn tk_ok_attachments_result(String, attachments~ : Array[@kernel.Content]) -
 
 pub fn tk_ok_result(String) -> @kernel.ToolOutcome
 
-pub async fn tk_sleep(Int32) -> Unit noraise
-
 pub fn tk_stop_response(String) -> @kernel.ModelCallResult
 
 pub fn tk_tool_call_response(String, String, @json.Json) -> @kernel.ModelCallResult
@@ -97,7 +95,6 @@ pub(all) struct RecordingLogPort {
 pub fn RecordingLogPort::RecordingLogPort() -> Self
 pub async fn RecordingLogPort::flush(Self) -> Unit raise @error.LogError
 pub async fn RecordingLogPort::write(Self, @port.LogRecord, @port.LogDurability) -> Unit raise @error.LogError
-pub async fn RecordingLogPort::write_direct(Self, @port.LogRecord, @port.LogDurability) -> Unit raise @error.LogError
 pub impl @port.LogPort for RecordingLogPort
 
 pub(all) struct RecordingObserver {
@@ -145,7 +142,6 @@ pub(all) struct RecordingToolProvider {
 pub fn RecordingToolProvider::RecordingToolProvider(Array[@kernel.ToolDef], Map[String, ScriptedToolOutcome]) -> Self
 pub fn RecordingToolProvider::exec_records(Self) -> Array[ToolExecRecord]
 pub async fn RecordingToolProvider::execute(Self, @port.ToolCallContext) -> @kernel.ToolOutcome raise @error.RuntimeError
-pub async fn RecordingToolProvider::execute_direct(Self, @kernel.ToolCall) -> @kernel.ToolOutcome raise @error.RuntimeError
 pub fn RecordingToolProvider::list_call_count(Self) -> Int32
 pub fn RecordingToolProvider::list_tools(Self) -> Array[@kernel.ToolDef]
 pub impl @port.ToolProvider for RecordingToolProvider
@@ -233,7 +229,6 @@ pub(all) struct ScriptedModel {
 pub fn ScriptedModel::ScriptedModel(Array[ScriptedModelStep]) -> Self
 pub fn ScriptedModel::call_count(Self) -> Int32
 pub async fn ScriptedModel::chat(Self, @kernel.InvocationScope, ArrayView[@kernel.Message], Array[@kernel.ToolDef], @types.ChatOptions, @types.StreamMode) -> @kernel.ModelCallResult raise @error.ModelError
-pub async fn ScriptedModel::chat_direct(Self, Array[@kernel.Message], Array[@kernel.ToolDef], @types.ChatOptions) -> @kernel.ModelCallResult raise @error.ModelError
 pub async fn ScriptedModel::compact(Self, @kernel.InvocationScope, ArrayView[@kernel.Message], Array[@kernel.ToolDef], @types.ChatOptions, @kernel.CompactTrigger) -> @kernel.CompactResult raise @error.ModelError
 pub fn ScriptedModel::compact_call_count(Self) -> Int32
 pub fn ScriptedModel::provider_config(Self) -> @port.ProviderConfig

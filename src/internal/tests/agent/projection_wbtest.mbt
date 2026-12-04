@@ -152,7 +152,7 @@ pub impl @port.MemoryPort for SlowInboundPort with fn inbound(
   session_id~ : String,
   request~ : String,
 ) -> String? raise @error.MemoryError {
-  @test_support.tk_sleep(200)
+  @async.sleep(200)
   Some("too late for \{session_id} \{request}")
 }
 

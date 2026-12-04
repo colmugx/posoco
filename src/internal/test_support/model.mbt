@@ -115,41 +115,6 @@ pub fn ScriptedModel::received_compacts(
 }
 
 ///|
-/// Fabricated `InvocationScope` for tests that drive a `ModelPort` directly
-/// (no reducer in play, so `effect_id` is `None`).
-fn tk_scope(
-  session_id~ : String = "tk_session",
-  run_id~ : String = "tk_run",
-  pressure~ : @kernel.ContextPressure? = None,
-) -> @kernel.InvocationScope {
-  {
-    session_id: @kernel.SessionId::unchecked(session_id),
-    run_id: @kernel.RunId::unchecked(run_id),
-    effect_id: None,
-    pressure,
-  }
-}
-
-///|
-/// Direct (non-trait) chat entry point for testkit self-tests.
-/// Trait methods on concrete types must be dispatched through a `&ModelPort`
-/// reference; this wrapper lets tests call chat without an Agent.
-pub async fn ScriptedModel::chat_direct(
-  self : ScriptedModel,
-  messages : Array[@kernel.Message],
-  tools : Array[@kernel.ToolDef],
-  options : @types.ChatOptions,
-) -> @kernel.ModelCallResult raise @error.ModelError {
-  (self as &@port.ModelPort).chat(
-    tk_scope(),
-    messages,
-    tools,
-    options,
-    NoStream,
-  )
-}
-
-///|
 fn ScriptedModel::take_matching_step(
   self : ScriptedModel,
   pred : (ScriptedModelStep) -> Bool,

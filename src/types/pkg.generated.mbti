@@ -25,9 +25,6 @@ pub(all) struct ChatOptions {
   temperature : Double?
   max_output_tokens : Int32?
 }
-pub fn ChatOptions::equal(Self, Self) -> Bool
-pub fn ChatOptions::not_equal(Self, Self) -> Bool
-pub fn ChatOptions::to_repr(Self) -> @debug.Repr
 
 #derive(Eq)
 pub(all) struct CompactOutcome {
@@ -35,8 +32,6 @@ pub(all) struct CompactOutcome {
   mode : @kernel.CompactMode
   messages_after : Int32
 }
-pub fn CompactOutcome::equal(Self, Self) -> Bool
-pub fn CompactOutcome::not_equal(Self, Self) -> Bool
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ContextReadingSource {
@@ -44,11 +39,6 @@ pub(all) enum ContextReadingSource {
   Estimated
   Unknown
 }
-pub fn ContextReadingSource::equal(Self, Self) -> Bool
-pub fn ContextReadingSource::not_equal(Self, Self) -> Bool
-pub fn ContextReadingSource::output(Self, &Logger) -> Unit
-pub fn ContextReadingSource::to_repr(Self) -> @debug.Repr
-pub fn ContextReadingSource::to_string(Self) -> String
 pub impl Show for ContextReadingSource
 
 #derive(Eq, @debug.Debug)
@@ -63,13 +53,8 @@ pub(all) struct ContextState {
   source : ContextReadingSource
   reading_message_count : Int32
 }
-pub fn ContextState::equal(Self, Self) -> Bool
 pub fn ContextState::from_metadata(Map[String, @json.Json]) -> Self?
-pub fn ContextState::not_equal(Self, Self) -> Bool
-pub fn ContextState::output(Self, &Logger) -> Unit
 pub fn ContextState::to_metadata_json(Self) -> @json.Json
-pub fn ContextState::to_repr(Self) -> @debug.Repr
-pub fn ContextState::to_string(Self) -> String
 pub impl Show for ContextState
 
 #derive(Eq, @debug.Debug)
@@ -78,9 +63,6 @@ pub(all) struct EventScope {
   run_id : @kernel.RunId
   turn_id : @kernel.TurnId
 }
-pub fn EventScope::equal(Self, Self) -> Bool
-pub fn EventScope::not_equal(Self, Self) -> Bool
-pub fn EventScope::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct ForkOutcome {
@@ -89,20 +71,12 @@ pub(all) struct ForkOutcome {
   fork_index : Int32
   messages_after : Int32
 }
-pub fn ForkOutcome::equal(Self, Self) -> Bool
-pub fn ForkOutcome::not_equal(Self, Self) -> Bool
-pub fn ForkOutcome::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum MessageDeliveryKind {
   Step
   Turn
 }
-pub fn MessageDeliveryKind::equal(Self, Self) -> Bool
-pub fn MessageDeliveryKind::not_equal(Self, Self) -> Bool
-pub fn MessageDeliveryKind::output(Self, &Logger) -> Unit
-pub fn MessageDeliveryKind::to_repr(Self) -> @debug.Repr
-pub fn MessageDeliveryKind::to_string(Self) -> String
 pub impl Show for MessageDeliveryKind
 
 #derive(Eq, @debug.Debug)
@@ -111,20 +85,14 @@ pub(all) struct RewindOutcome {
   messages_before : Int32
   messages_after : Int32
 }
-pub fn RewindOutcome::equal(Self, Self) -> Bool
-pub fn RewindOutcome::not_equal(Self, Self) -> Bool
-pub fn RewindOutcome::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) struct Session {
   messages : Array[@kernel.Message]
   metadata : Map[String, @json.Json]
 }
-pub fn Session::equal(Self, Self) -> Bool
-pub fn Session::not_equal(Self, Self) -> Bool
 pub fn Session::parent_fork_index(Self) -> Int32?
 pub fn Session::parent_thread_id(Self) -> String?
-pub fn Session::to_repr(Self) -> @debug.Repr
 pub fn Session::with_fork_lineage(Self, String, Int32) -> Self
 pub fn Session::with_parent_thread_id(Self, String) -> Self
 
@@ -137,7 +105,6 @@ pub fn StreamAccumulator::push(Self, StreamChunk) -> Unit raise @error.ModelErro
 pub fn StreamAccumulator::reasoning(Self) -> String
 pub fn StreamAccumulator::text(Self) -> String
 pub fn StreamAccumulator::to_completion(Self) -> @kernel.Completion raise @error.ModelError
-pub fn StreamAccumulator::to_repr(Self) -> @debug.Repr
 pub fn StreamAccumulator::tool_calls(Self) -> Array[ToolCallSnapshot]
 
 #derive(Eq, @debug.Debug)
@@ -148,9 +115,6 @@ pub(all) enum StreamChunk {
   Usage(input_tokens~ : Int32, output_tokens~ : Int32, total_tokens~ : Int32, cached_input_tokens~ : Int32?, uncached_input_tokens~ : Int32?)
   Finish(reason~ : String)
 }
-pub fn StreamChunk::equal(Self, Self) -> Bool
-pub fn StreamChunk::not_equal(Self, Self) -> Bool
-pub fn StreamChunk::to_repr(Self) -> @debug.Repr
 pub fn StreamChunk::validate(Self) -> Result[Unit, String]
 
 #derive(@debug.Debug)
@@ -158,10 +122,6 @@ pub(all) enum StreamMode {
   NoStream
   Stream((StreamChunk) -> Unit)
 }
-pub fn StreamMode::output(Self, &Logger) -> Unit
-pub fn StreamMode::to_repr(Self) -> @debug.Repr
-pub fn StreamMode::to_string(Self) -> String
-pub impl Show for StreamMode
 
 #derive(@debug.Debug)
 pub(all) struct ToolCallBuilder {
@@ -170,8 +130,6 @@ pub(all) struct ToolCallBuilder {
   mut arguments_buf : StringBuilder
 }
 pub fn ToolCallBuilder::ToolCallBuilder() -> Self
-pub fn ToolCallBuilder::arguments_json(Self) -> String
-pub fn ToolCallBuilder::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub struct ToolCallSnapshot {
@@ -179,9 +137,6 @@ pub struct ToolCallSnapshot {
   name : String
   arguments_json : String
 }
-pub fn ToolCallSnapshot::equal(Self, Self) -> Bool
-pub fn ToolCallSnapshot::not_equal(Self, Self) -> Bool
-pub fn ToolCallSnapshot::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum ToolCatalogChange {
@@ -190,10 +145,6 @@ pub(all) enum ToolCatalogChange {
   Captured
   CleanupFailed
 }
-pub fn ToolCatalogChange::equal(Self, Self) -> Bool
-pub fn ToolCatalogChange::not_equal(Self, Self) -> Bool
-pub fn ToolCatalogChange::output(Self, &Logger) -> Unit
-pub fn ToolCatalogChange::to_repr(Self) -> @debug.Repr
 pub fn ToolCatalogChange::to_string(Self) -> String
 pub impl Show for ToolCatalogChange
 
@@ -207,9 +158,6 @@ pub(all) struct ToolCatalogChangedPayload {
   operation_id : String?
   detail : String?
 }
-pub fn ToolCatalogChangedPayload::equal(Self, Self) -> Bool
-pub fn ToolCatalogChangedPayload::not_equal(Self, Self) -> Bool
-pub fn ToolCatalogChangedPayload::to_repr(Self) -> @debug.Repr
 
 #derive(Eq, @debug.Debug)
 pub(all) enum TurnEvent {
@@ -244,10 +192,6 @@ pub(all) enum TurnEvent {
   MessageApplied(command_id~ : String, delivery~ : MessageDeliveryKind)
   MessageUndelivered(command_id~ : String, delivery~ : MessageDeliveryKind, reason~ : String)
 }
-pub fn TurnEvent::equal(Self, Self) -> Bool
-pub fn TurnEvent::not_equal(Self, Self) -> Bool
-pub fn TurnEvent::output(Self, &Logger) -> Unit
-pub fn TurnEvent::to_repr(Self) -> @debug.Repr
 pub fn TurnEvent::to_string(Self) -> String
 pub impl Show for TurnEvent
 
@@ -257,9 +201,6 @@ pub(all) struct TurnResult {
   tool_results : Array[@kernel.ToolOutcome]
   final_session_id : String
 }
-pub fn TurnResult::equal(Self, Self) -> Bool
-pub fn TurnResult::not_equal(Self, Self) -> Bool
-pub fn TurnResult::to_repr(Self) -> @debug.Repr
 
 // Type aliases
 

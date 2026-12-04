@@ -93,23 +93,6 @@ pub fn RecordingToolProvider::exec_records(
 }
 
 ///|
-/// Direct (non-trait) execute entry point for testkit self-tests. Builds a
-/// synthetic effect context (effect id 1, no-op cancellation registrar).
-pub async fn RecordingToolProvider::execute_direct(
-  self : RecordingToolProvider,
-  call : @kernel.ToolCall,
-) -> @kernel.ToolOutcome raise @error.RuntimeError {
-  let ctx = @port.ToolCallContext(
-    effect_id=@kernel.EffectId::first(),
-    call_id=call.call_id,
-    name=call.name,
-    arguments=call.arguments,
-    register_cancel=fn(_ : &@port.ToolCancellable) { () },
-  )
-  (self as &@port.ToolProvider).execute(ctx)
-}
-
-///|
 pub extend RecordingToolProvider with @port.ToolProvider::{list_tools, execute}
 
 ///|

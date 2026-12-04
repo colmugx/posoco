@@ -11,24 +11,6 @@ pub(all) enum Content {
 }
 
 ///|
-pub extend Content with Eq::{not_equal, equal}
-
-///|
-pub extend Content with Debug::{to_repr}
-
-///|
-pub extend Content with Show::{to_string, output}
-
-///|
-pub impl Show for Content with fn to_string(self) -> String {
-  match self {
-    Text(s) => "Text(\{s.length()} chars)"
-    Image(media_type~, data~) =>
-      "Image(\{media_type}, \{data.length()} bytes-suffix)"
-  }
-}
-
-///|
 /// Stable identifier for a single tool call requested by the assistant. The
 /// reducer and scheduler only ever compare/store this string; it is opaque to
 /// the Kernel and is produced by the model adapter or by the host.
@@ -36,15 +18,6 @@ pub impl Show for Content with fn to_string(self) -> String {
 pub(all) struct CallId {
   value : String
 }
-
-///|
-pub extend CallId with Eq::{not_equal, equal}
-
-///|
-pub extend CallId with Hash::{hash, hash_combine}
-
-///|
-pub extend CallId with Debug::{to_repr}
 
 ///|
 /// Construct a `CallId`. Empty strings are rejected — an empty id would make
@@ -62,11 +35,13 @@ pub fn CallId::checked(value : String) -> Result[CallId, String] {
 /// Internal constructor used by Kernel tests and by callers that have already
 /// validated the string. Production callers should prefer `CallId::checked` and
 /// handle the typed rejection.
+#inline
 pub fn CallId::unchecked(value : String) -> CallId {
   { value, }
 }
 
 ///|
+#inline
 pub fn CallId::to_string(self : CallId) -> String {
   self.value
 }
@@ -79,15 +54,6 @@ pub fn CallId::to_string(self : CallId) -> String {
 pub(all) struct ToolName {
   value : String
 }
-
-///|
-pub extend ToolName with Eq::{not_equal, equal}
-
-///|
-pub extend ToolName with Hash::{hash, hash_combine}
-
-///|
-pub extend ToolName with Debug::{to_repr}
 
 ///|
 pub fn ToolName::checked(value : String) -> Result[ToolName, String] {
@@ -123,25 +89,6 @@ pub(all) struct ToolCall {
 }
 
 ///|
-pub extend ToolCall with Eq::{not_equal, equal}
-
-///|
-pub extend ToolCall with Debug::{to_repr}
-
-///|
-pub extend ToolCall with Show::{to_string, output}
-
-///|
-pub impl Show for ToolCall with fn to_string(self) -> String {
-  let args_summary = match self.arguments {
-    Object(_) => "object"
-    Array(_) => "array"
-    _ => "scalar"
-  }
-  "ToolCall(call_id=\{self.call_id.to_string()}, name=\{self.name.to_string()}, args=\{args_summary})"
-}
-
-///|
 /// Reasoning trace produced by the assistant (e.g. DeepSeek deepseek-reasoner
 /// chain-of-thought, OpenAI o-series reasoning content). The Kernel never
 /// interprets the content; it stores and replays it. `None` means the assistant
@@ -157,20 +104,6 @@ pub impl Show for ToolCall with fn to_string(self) -> String {
 pub(all) struct Reasoning {
   content : String
   raw : Json?
-}
-
-///|
-pub extend Reasoning with Eq::{not_equal, equal}
-
-///|
-pub extend Reasoning with Debug::{to_repr}
-
-///|
-pub extend Reasoning with Show::{to_string, output}
-
-///|
-pub impl Show for Reasoning with fn to_string(self : Reasoning) -> String {
-  "Reasoning(\{self.content.length()} chars)"
 }
 
 ///|
@@ -191,12 +124,6 @@ pub(all) enum Message {
 }
 
 ///|
-pub extend Message with Eq::{not_equal, equal}
-
-///|
-pub extend Message with Debug::{to_repr}
-
-///|
 /// Why the assistant finished a step. It is owned by the assistant message
 ///.
 ///
@@ -212,13 +139,7 @@ pub(all) enum FinishReason {
 }
 
 ///|
-pub extend FinishReason with Eq::{not_equal, equal}
-
-///|
-pub extend FinishReason with Debug::{to_repr}
-
-///|
-pub extend FinishReason with Show::{to_string, output}
+pub extend FinishReason with Show::{to_string}
 
 ///|
 pub impl Show for FinishReason with fn to_string(self : FinishReason) -> String {
@@ -271,12 +192,6 @@ pub(all) enum NotExecutedReason {
   SchemaMismatch(json_path~ : String, expected~ : String, actual~ : String)
   RejectedByHook(reason~ : String)
 }
-
-///|
-pub extend NotExecutedReason with Eq::{not_equal, equal}
-
-///|
-pub extend NotExecutedReason with Debug::{to_repr}
 
 ///|
 pub extend NotExecutedReason with Show::{output}
@@ -337,12 +252,6 @@ pub(all) enum ToolOutcome {
 }
 
 ///|
-pub extend ToolOutcome with Eq::{not_equal, equal}
-
-///|
-pub extend ToolOutcome with Debug::{to_repr}
-
-///|
 /// Whether the outcome represents a non-success path (any variant other than
 /// `Success`). Product adapters may use this for presentation, while canonical
 /// control flow pattern-matches the outcome exhaustively.
@@ -378,7 +287,7 @@ pub fn ToolOutcome::summary(self : ToolOutcome) -> String {
 }
 
 ///|
-pub extend ToolOutcome with Show::{to_string, output}
+pub extend ToolOutcome with Show::{to_string}
 
 ///|
 pub impl Show for ToolOutcome with fn to_string(self : ToolOutcome) -> String {
@@ -398,12 +307,6 @@ pub(all) enum ToolFailure {
 }
 
 ///|
-pub extend ToolFailure with Eq::{not_equal, equal}
-
-///|
-pub extend ToolFailure with Debug::{to_repr}
-
-///|
 /// Single-line summary that excludes raw payloads, mirroring
 /// `ToolOutcome::summary` discipline.
 pub fn ToolFailure::summary(self : ToolFailure) -> String {
@@ -413,14 +316,6 @@ pub fn ToolFailure::summary(self : ToolFailure) -> String {
     Runtime(category~, message~) =>
       "Runtime(\{category}, \{safe_outcome_label(message)})"
   }
-}
-
-///|
-pub extend ToolFailure with Show::{to_string, output}
-
-///|
-pub impl Show for ToolFailure with fn to_string(self : ToolFailure) -> String {
-  self.summary()
 }
 
 ///|
@@ -454,12 +349,6 @@ pub(all) struct Transcript {
 }
 
 ///|
-pub extend Transcript with Eq::{not_equal, equal}
-
-///|
-pub extend Transcript with Debug::{to_repr}
-
-///|
 pub fn Transcript::empty() -> Transcript {
   { messages: [], }
 }
@@ -481,20 +370,8 @@ pub fn Transcript::append(self : Transcript, message : Message) -> Transcript {
 }
 
 ///|
-/// Returns a new transcript with `messages` appended in order.
-pub fn Transcript::append_all(
-  self : Transcript,
-  messages : Array[Message],
-) -> Transcript {
-  let next = self.messages.copy()
-  for m in messages {
-    next.push(m)
-  }
-  { messages: next, }
-}
-
-///|
 /// Returns the number of messages.
+#inline
 pub fn Transcript::length(self : Transcript) -> Int32 {
   self.messages.length()
 }
