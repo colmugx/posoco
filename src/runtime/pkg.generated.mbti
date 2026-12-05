@@ -33,6 +33,8 @@ pub(all) enum EnqueueOutcome {
   AbortAlreadyRequested
   RejectedQueueFailure(reason~ : String)
 }
+pub fn EnqueueOutcome::to_string(Self) -> String
+pub impl Show for EnqueueOutcome
 
 pub struct PortRuntime {
   // private fields

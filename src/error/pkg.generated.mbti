@@ -28,6 +28,7 @@ pub(all) suberror CommandError {
   InvalidArgs(reason~ : String)
   ExecutionFailed(String)
 }
+pub fn CommandError::to_string(Self) -> String
 pub impl Show for CommandError
 
 #derive(@debug.Debug)
@@ -56,6 +57,7 @@ pub(all) suberror DecisionError {
   RateLimited(RateLimitInfo)
   TimedOut(timeout_ms~ : Int32)
 }
+pub fn DecisionError::to_string(Self) -> String
 pub impl Show for DecisionError
 
 #derive(@debug.Debug)
@@ -65,6 +67,7 @@ pub(all) suberror LogError {
   Flush(String)
   Unavailable(String)
 }
+pub fn LogError::to_string(Self) -> String
 pub impl Show for LogError
 
 #derive(@debug.Debug)
@@ -84,6 +87,7 @@ pub(all) suberror ModelError {
   ResponseParse(String)
   RateLimited(RateLimitInfo)
 }
+pub fn ModelError::to_string(Self) -> String
 pub impl Show for ModelError
 
 #derive(@debug.Debug)
@@ -115,6 +119,7 @@ pub(all) suberror UiError {
   InvalidRequest(detail~ : String)
   IoFailure(detail~ : String)
 }
+pub fn UiError::to_string(Self) -> String
 pub impl Show for UiError
 
 // Types and methods
