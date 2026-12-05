@@ -26,6 +26,8 @@ pub(all) enum CancelDisposition {
   NotPropagated
   AlreadySettled
 }
+pub fn CancelDisposition::to_string(Self) -> String
+pub impl Show for CancelDisposition
 
 #derive(Eq, @debug.Debug)
 pub(all) enum CancelReason {

@@ -13,3 +13,17 @@ pub(all) enum EnqueueOutcome {
   /// A queue operation failed for a reason other than queue capacity.
   RejectedQueueFailure(reason~ : String)
 }
+
+///|
+pub extend EnqueueOutcome with Show::{to_string}
+
+///|
+pub impl Show for EnqueueOutcome with fn to_string(self : EnqueueOutcome) -> String {
+  match self {
+    Accepted(command_id~) => "Accepted(\{command_id})"
+    RejectedStale(reason~) => "RejectedStale(\{reason})"
+    RejectedQueueFull(depth~) => "RejectedQueueFull(depth=\{depth})"
+    AbortAlreadyRequested => "AbortAlreadyRequested"
+    RejectedQueueFailure(reason~) => "RejectedQueueFailure(\{reason})"
+  }
+}

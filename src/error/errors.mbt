@@ -350,3 +350,18 @@ pub impl Show for CommandError with fn to_string(self) -> String {
     ExecutionFailed(msg) => "CommandError::ExecutionFailed(\{msg})"
   }
 }
+
+///|
+pub extend LogError with Show::{to_string}
+
+///|
+pub extend DecisionError with Show::{to_string}
+
+///|
+pub extend ModelError with Show::{to_string}
+
+///|
+pub extend UiError with Show::{to_string}
+
+///|
+pub extend CommandError with Show::{to_string}

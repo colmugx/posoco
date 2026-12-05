@@ -191,6 +191,19 @@ pub(all) enum CancelDisposition {
 }
 
 ///|
+pub extend CancelDisposition with Show::{to_string}
+
+///|
+pub impl Show for CancelDisposition with fn to_string(self : CancelDisposition) -> String {
+  match self {
+    Propagated => "Propagated"
+    Stopped => "Stopped"
+    NotPropagated => "NotPropagated"
+    AlreadySettled => "AlreadySettled"
+  }
+}
+
+///|
 /// Invocation identity for a single model-side call (`ModelPort::chat` /
 /// `ModelPort::compact`, and their `Runtime` correspondences). Constructed by
 /// posoco at the effect-interpretation layer and passed down unchanged; ports
