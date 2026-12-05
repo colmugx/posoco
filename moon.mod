@@ -1,10 +1,10 @@
 name = "colmugx/posoco"
 
-version = "0.28.0"
+version = "0.28.1"
 
 import {
   "colmugx/fuwaroid@0.5.0",
-  "colmugx/json-schema@0.2.0",
+  "colmugx/json-schema@0.3.0",
 }
 
 readme = "README.mbt.md"
