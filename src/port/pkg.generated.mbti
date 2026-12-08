@@ -318,6 +318,19 @@ pub fn ProviderConfig::to_string(Self) -> String
 pub impl Show for ProviderConfig
 
 #derive(Eq, @debug.Debug)
+pub(all) struct QuotaReading {
+  window : String
+  used_percent : Double?
+  amount : (String, String)?
+  available : Bool?
+  reset_at_ms : Int64?
+  fetched_at_ms : Int64
+}
+pub fn QuotaReading::equal(Self, Self) -> Bool
+pub fn QuotaReading::not_equal(Self, Self) -> Bool
+pub fn QuotaReading::to_repr(Self) -> @debug.Repr
+
+#derive(Eq, @debug.Debug)
 pub(all) struct SessionCheckpoint {
   from_index : Int32
   messages : Array[@kernel.Message]
@@ -1167,6 +1180,10 @@ pub(open) trait PipelineHook {
   async fn on_post_event(Self, @types.EventScope?, HookStage) -> Unit noraise = _
   async fn on_turn_begin(Self) -> Unit = _
   async fn on_turn_end(Self) -> Unit = _
+}
+
+pub(open) trait QuotaPort {
+  async fn read_quota(Self) -> Result[Array[QuotaReading], String]
 }
 
 pub(open) trait SessionPort {
