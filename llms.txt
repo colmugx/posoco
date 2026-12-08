@@ -8,7 +8,7 @@
 
 Facts a reader usually needs:
 
-- Language: MoonBit. Install: `moon add colmugx/posoco@0.28.1`.
+- Language: MoonBit. Install: `moon add colmugx/posoco@0.28.2`.
 - Architecture: hexagonal / ports-and-adapters; one `Agent` deep module per
   product, extensions self-report their ports through `ExtensionManifest`.
 - Ships no model provider and no credentials: model access is the `ModelPort`

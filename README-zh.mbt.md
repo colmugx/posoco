@@ -12,7 +12,7 @@ command、prompt、memory、lifecycle——都通过开放的 port trait 注入�
 ## 安装
 
 ```bash
-moon add colmugx/posoco@0.28.1
+moon add colmugx/posoco@0.28.2
 ```
 
 Posoco 是运行时本身：不附带 model，也不管 provider 凭据。三条路拿到一个能跑的

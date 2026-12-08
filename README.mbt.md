@@ -12,7 +12,7 @@ the core never dictates shape.
 ## Installation
 
 ```bash
-moon add colmugx/posoco@0.28.1
+moon add colmugx/posoco@0.28.2
 ```
 
 Posoco is the runtime; it ships no model and no provider credentials. Three
@@ -280,7 +280,7 @@ model-slot router live in
 [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension).
 
 **Does Posoco run the agent loop for me?**
-Yes. 0.28.1plement ports and call `agent.run_turn(message, session_id)`; tool
+Yes. 0.28.2plement ports and call `agent.run_turn(message, session_id)`; tool
 rounds, compaction, cancellation and terminal events are the core's job.
 
 ## Choose Posoco when
