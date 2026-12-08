@@ -4,9 +4,10 @@ struct StaticQuotaPort {
 }
 
 ///|
-impl QuotaPort for StaticQuotaPort with fn read_quota(
-  self : StaticQuotaPort,
-) -> Result[Array[QuotaReading], String] {
+impl QuotaPort for StaticQuotaPort with fn read_quota(self : StaticQuotaPort) -> Result[
+  Array[QuotaReading],
+  String,
+] {
   Ok(self.readings)
 }
 
@@ -29,6 +30,6 @@ test "QuotaReading equality and QuotaPort trait object coercion" {
     fetched_at_ms: 1_759_990_000_000L,
   }
   inspect(reading == duplicate, content="true")
-  let port : &QuotaPort = StaticQuotaPort::{ readings: [reading] }
+  let port : &QuotaPort = StaticQuotaPort::{ readings: [reading], }
   let _ = port
 }

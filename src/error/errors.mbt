@@ -62,7 +62,7 @@ pub fn TransientErrorInfo::TransientErrorInfo(
   retry_after_ms~ : Int64? = None,
   stage~ : String = "transport",
 ) -> TransientErrorInfo {
-  { message, status_code, retry_after_ms, stage }
+  { message, status_code, retry_after_ms, stage, }
 }
 
 ///|

@@ -250,6 +250,8 @@ pub using @error {type SessionError}
 
 pub using @port {type SessionFork}
 
+pub using @kernel {type SessionId}
+
 pub using @port {type SessionItem}
 
 pub using @port {type SessionSearchHit}
