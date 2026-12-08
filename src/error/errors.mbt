@@ -42,6 +42,30 @@ fn bounded_rate_limit_message(message : String) -> String {
 }
 
 ///|
+/// Structured transient failure returned by a provider or transport adapter
+/// (for example HTTP 408/502/503/504, upstream overload, or a connection drop).
+/// Raised as `ModelError::Transient` so retry middleware can decide backoff
+/// and retry eligibility from typed fields instead of parsing `Transport`
+/// strings.
+#derive(Eq, Debug)
+pub(all) struct TransientErrorInfo {
+  message : String
+  status_code : Int32?
+  retry_after_ms : Int64?
+  stage : String
+}
+
+///|
+pub fn TransientErrorInfo::TransientErrorInfo(
+  message~ : String,
+  status_code~ : Int32? = None,
+  retry_after_ms~ : Int64? = None,
+  stage~ : String = "transport",
+) -> TransientErrorInfo {
+  { message, status_code, retry_after_ms, stage }
+}
+
+///|
 #derive(Debug)
 pub(all) suberror ModelError {
   RequestBuild(String)
@@ -51,6 +75,8 @@ pub(all) suberror ModelError {
   /// serving the request. Distinct from `Transport` throttles so a host can
   /// decide between waiting for `reset_at_ms` and failing fast.
   RateLimited(RateLimitInfo)
+  /// A retryable transient failure carrying structured status/backoff metadata.
+  Transient(TransientErrorInfo)
 }
 
 ///|
@@ -69,6 +95,17 @@ pub impl Show for ModelError with fn to_string(self) -> String {
         None => "none"
       }
       "ModelError::RateLimited(code=\{code_label}, reset_at_ms=\{reset_label}, message=\{bounded_rate_limit_message(info.message)})"
+    }
+    Transient(info) => {
+      let status_label = match info.status_code {
+        Some(code) => "\{code}"
+        None => "none"
+      }
+      let retry_label = match info.retry_after_ms {
+        Some(ms) => "\{ms}"
+        None => "none"
+      }
+      "ModelError::Transient(status=\{status_label}, retry_after_ms=\{retry_label}, stage=\{info.stage}, message=\{bounded_rate_limit_message(info.message)})"
     }
   }
 }

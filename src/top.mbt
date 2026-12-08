@@ -49,6 +49,7 @@ pub using @events {
 // Core port traits.
 pub using @port {
   trait ModelPort,
+  trait QuotaPort,
   trait DecisionPort,
   trait LogPort,
   trait ToolProvider,
@@ -99,6 +100,7 @@ pub using @port {
   type UiEntry,
   type ExtensionManifest,
   type ProviderConfig,
+  type QuotaReading,
   type SessionCheckpoint,
   type SessionFork,
   type SessionItem,
@@ -179,6 +181,7 @@ pub using @error {
   type DecisionError,
   type LogError,
   type RateLimitInfo,
+  type TransientErrorInfo,
   type RuntimeError,
   type SessionError,
   type CompositionError,

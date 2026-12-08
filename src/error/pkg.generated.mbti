@@ -86,6 +86,7 @@ pub(all) suberror ModelError {
   Transport(String)
   ResponseParse(String)
   RateLimited(RateLimitInfo)
+  Transient(TransientErrorInfo)
 }
 pub fn ModelError::to_string(Self) -> String
 pub impl Show for ModelError
@@ -129,6 +130,15 @@ pub(all) struct RateLimitInfo {
   reset_at_ms : Int64?
   provider_code : String?
 }
+
+#derive(Eq, @debug.Debug)
+pub(all) struct TransientErrorInfo {
+  message : String
+  status_code : Int32?
+  retry_after_ms : Int64?
+  stage : String
+}
+pub fn TransientErrorInfo::TransientErrorInfo(message~ : String, status_code? : Int32?, retry_after_ms? : Int64?, stage? : String) -> Self
 
 // Type aliases
 

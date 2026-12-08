@@ -230,6 +230,8 @@ pub using @port {type ParamType}
 
 pub using @port {type ProviderConfig}
 
+pub using @port {type QuotaReading}
+
 pub using @error {type RateLimitInfo}
 
 pub using @kernel {type Reasoning}
@@ -247,8 +249,6 @@ pub using @port {type SessionCheckpoint}
 pub using @error {type SessionError}
 
 pub using @port {type SessionFork}
-
-pub using @kernel {type SessionId}
 
 pub using @port {type SessionItem}
 
@@ -317,6 +317,8 @@ pub type ToolRetire = async () -> Result[Unit, String]
 pub using @port {type ToolWithdrawMode}
 
 pub using @kernel {type Transcript}
+
+pub using @error {type TransientErrorInfo}
 
 pub using @types {type TurnEvent}
 
@@ -453,6 +455,8 @@ pub using @port {trait ModelPort}
 pub using @port {trait Observer}
 
 pub using @port {trait PipelineHook}
+
+pub using @port {trait QuotaPort}
 
 pub using @port {trait SessionPort}
 
