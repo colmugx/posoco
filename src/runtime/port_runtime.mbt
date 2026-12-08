@@ -12,6 +12,7 @@ fn model_error_to_failure(error : @error.ModelError) -> @kernel.ModelFailure {
         reset_at_ms=info.reset_at_ms,
         provider_code=info.provider_code,
       )
+    Transient(_) => Transport(reason=error.to_string())
   }
 }
 
