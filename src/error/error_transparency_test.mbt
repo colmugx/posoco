@@ -745,7 +745,9 @@ async test "t07_malformed_tool_json_zero_arg_tool_never_silently_executes" {
   let turn = agent.run_turn(@test_support.tk_user_msg("ping"), "s_zero")
   assert_eq(tools.exec_records().length(), 0)
   guard turn.tool_results
-    is [NotExecuted(reason=MalformedArguments(detail~, required~) as reason, ..)] else {
+    is [
+      NotExecuted(reason=MalformedArguments(detail~, required~) as reason, ..),
+    ] else {
     fail("expected zero-arg tool with malformed JSON to be pre-rejected")
   }
   assert_eq(required, [])
