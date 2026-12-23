@@ -127,6 +127,7 @@ pub(all) struct SchemaDiagnostic {
   json_path : String
   expected : String
   actual : String
+  required : Array[String]
 }
 
 ///|

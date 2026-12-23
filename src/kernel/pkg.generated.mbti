@@ -1,4 +1,4 @@
-// Generated file, DON'T EDIT IT
+// Generated using `moon info`, DON'T EDIT IT
 package "colmugx/posoco/kernel"
 
 import {
@@ -181,9 +181,11 @@ pub(all) enum NotExecutedReason {
   PolicyConflict
   Revoked
   SupersededByMessage
-  SchemaMismatch(json_path~ : String, expected~ : String, actual~ : String)
+  SchemaMismatch(json_path~ : String, expected~ : String, actual~ : String, required~ : Array[String])
+  MalformedArguments(detail~ : String, required~ : Array[String])
   RejectedByHook(reason~ : String)
 }
+pub fn NotExecutedReason::explain(Self, tool_name? : String) -> String
 pub fn NotExecutedReason::output(Self, &Logger) -> Unit
 pub fn NotExecutedReason::to_string(Self) -> String
 pub impl Show for NotExecutedReason
@@ -215,6 +217,7 @@ pub(all) struct SchemaDiagnostic {
   json_path : String
   expected : String
   actual : String
+  required : Array[String]
 }
 pub fn SchemaDiagnostic::to_string(Self) -> String
 pub impl Show for SchemaDiagnostic
