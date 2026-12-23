@@ -5,12 +5,9 @@ fn err_config() -> @posoco.AgentConfig {
 
 ///|
 async test "t07_malformed_tool_json_raises_response_parse" {
-  // A tool-call delta with invalid JSON arguments must NOT silently become {}.
-  // It must raise ModelError::ResponseParse so the caller knows the stream
-  // was malformed.
-  let acc = @types.StreamAccumulator()
-  // Push a tool-call delta with a name but malformed arguments JSON.
-  acc.push(
+  // Length-truncated malformed tool-call JSON still raises ResponseParse.
+  let truncated = @types.StreamAccumulator()
+  truncated.push(
     ToolCallDelta(
       index=0,
       id=Some("tc_1"),
@@ -18,8 +15,9 @@ async test "t07_malformed_tool_json_raises_response_parse" {
       arguments_delta=Some("{not json"),
     ),
   )
+  truncated.push(Finish(reason="length"))
   let result : Result[@kernel.Completion, @error.ModelError] = Ok(
-    acc.to_completion(),
+    truncated.to_completion(),
   ) catch {
     e => Err(e)
   }
@@ -30,9 +28,27 @@ async test "t07_malformed_tool_json_raises_response_parse" {
     }
     _ =>
       fail(
-        "expected ModelError::ResponseParse for malformed tool JSON, got a response",
+        "expected ModelError::ResponseParse for length-truncated malformed tool JSON",
       )
   }
+
+  // Normal-finish malformed tool-call JSON is marked for kernel pre-rejection
+  // rather than silently masquerading as valid empty arguments.
+  let recoverable = @types.StreamAccumulator()
+  recoverable.push(
+    ToolCallDelta(
+      index=0,
+      id=Some("tc_1"),
+      name=Some("broken"),
+      arguments_delta=Some("{not json"),
+    ),
+  )
+  recoverable.push(Finish(reason="tool_calls"))
+  let completion = recoverable.to_completion()
+  assert_eq(completion.message.tool_calls.length(), 1)
+  assert_true(
+    completion.is_malformed_tool_call(@kernel.CallId::unchecked("tc_1")),
+  )
 }
 
 ///|
@@ -74,6 +90,7 @@ async test "t07_tool_parse_error_omits_untrusted_identifiers_and_payload" {
       arguments_delta=Some(raw_arguments),
     ),
   )
+  acc.push(Finish(reason="length"))
   let result : Result[@kernel.Completion, @error.ModelError] = Ok(
     acc.to_completion(),
   ) catch {
@@ -573,4 +590,199 @@ async test "t07_tool_loop_emits_exactly_one_turnfailed" {
     _ => fail("expected tool loop failure")
   }
   assert_eq(count_terminal_events(obs.events()), 1)
+}
+
+///|
+fn t07_tool_def(name : String, input_schema : Json) -> @kernel.ToolDef {
+  { ..@test_support.tk_tool_def(name, "test tool"), input_schema, }
+}
+
+///|
+async test "t07_malformed_tool_json_recovers_with_required_hint" {
+  let acc = @types.StreamAccumulator()
+  acc.push(
+    ToolCallDelta(
+      index=0,
+      id=Some("tc_ok"),
+      name=Some("read_file"),
+      arguments_delta=Some("{\"path\":\"a.txt\"}"),
+    ),
+  )
+  acc.push(
+    ToolCallDelta(
+      index=1,
+      id=Some("tc_bad"),
+      name=Some("write_file"),
+      arguments_delta=Some("{\"api_key\":\"RAW_TOOL_SECRET"),
+    ),
+  )
+  acc.push(Finish(reason="tool_calls"))
+  let step1_result : @kernel.ModelCallResult = {
+    completion: acc.to_completion(),
+    processed_messages: [],
+  }
+  let read_def = t07_tool_def("read_file", {
+    "type": "object",
+    "properties": { "path": { "type": "string" } },
+    "required": ["path"],
+  })
+  let write_def = t07_tool_def("write_file", {
+    "type": "object",
+    "properties": {
+      "path": { "type": "string" },
+      "content": { "type": "string" },
+    },
+    "required": ["path", "content"],
+  })
+  let tools = @test_support.RecordingToolProvider(
+    [read_def, write_def],
+    Map::from_array([
+      (
+        "read_file",
+        @test_support.ScriptedToolOutcome::OutcomeOk(
+          @kernel.ToolOutcome::Success(content="hello", structured=None),
+        ),
+      ),
+      (
+        "write_file",
+        @test_support.ScriptedToolOutcome::OutcomeOk(
+          @kernel.ToolOutcome::Success(content="written", structured=None),
+        ),
+      ),
+    ]),
+  )
+  let model = @test_support.ScriptedModel([
+    Respond(step1_result),
+    Respond(
+      @test_support.tk_tool_call_response("write_file", "tc_retry", {
+        "path": "a.txt",
+        "content": "ok",
+      }),
+    ),
+    Respond(@test_support.tk_stop_response("done")),
+  ])
+  let store = @test_support.RecordingSessionPort()
+  let obs = @test_support.RecordingObserver()
+  let agent = @posoco.Agent(
+    events=@posoco.EventSystem(),
+    exts=[
+      @test_support.tk_ext(id="model", model=Some(model)),
+      @test_support.tk_ext(id="tools", tools=[tools]),
+      @test_support.tk_ext(id="io", sessions=[store], observers=[obs]),
+    ],
+    config=err_config(),
+  )
+  let turn = agent.run_turn(@test_support.tk_user_msg("edit file"), "s_recover")
+  assert_eq(tools.exec_records().length(), 2)
+  assert_eq(turn.tool_results.length(), 3)
+  guard turn.tool_results[0] is Success(content="hello", ..) else {
+    fail("expected index 0 valid tool call to succeed")
+  }
+  guard turn.tool_results[1]
+    is NotExecuted(
+      reason=SchemaMismatch(json_path~, expected~, actual~),
+      original_call_id~,
+    ) else {
+    fail(
+      "expected index 1 malformed tool call to be pre-rejected as SchemaMismatch",
+    )
+  }
+  assert_eq(original_call_id.to_string(), "tc_bad")
+  assert_eq(json_path, "$")
+  assert_true(expected.contains("required: [path, content]"))
+  assert_true(actual.contains("malformed"))
+  assert_true(!actual.contains("RAW_TOOL_SECRET"))
+  guard turn.tool_results[2] is Success(content="written", ..) else {
+    fail("expected retried tool call to succeed")
+  }
+}
+
+///|
+async test "t07_malformed_tool_json_zero_arg_tool_never_silently_executes" {
+  let acc = @types.StreamAccumulator()
+  acc.push(
+    ToolCallDelta(
+      index=0,
+      id=Some("tc_zero"),
+      name=Some("ping"),
+      arguments_delta=Some("{broken"),
+    ),
+  )
+  acc.push(Finish(reason="tool_calls"))
+  let step1_result : @kernel.ModelCallResult = {
+    completion: acc.to_completion(),
+    processed_messages: [],
+  }
+  let ping_def = t07_tool_def("ping", { "type": "object" })
+  let tools = @test_support.RecordingToolProvider(
+    [ping_def],
+    Map::from_array([
+      (
+        "ping",
+        @test_support.ScriptedToolOutcome::OutcomeOk(
+          @kernel.ToolOutcome::Success(content="pong", structured=None),
+        ),
+      ),
+    ]),
+  )
+  let model = @test_support.ScriptedModel([
+    Respond(step1_result),
+    Respond(@test_support.tk_stop_response("handled")),
+  ])
+  let store = @test_support.RecordingSessionPort()
+  let agent = @posoco.Agent(
+    events=@posoco.EventSystem(),
+    exts=[
+      @test_support.tk_ext(id="model", model=Some(model)),
+      @test_support.tk_ext(id="tools", tools=[tools]),
+      @test_support.tk_ext(id="io", sessions=[store]),
+    ],
+    config=err_config(),
+  )
+  let turn = agent.run_turn(@test_support.tk_user_msg("ping"), "s_zero")
+  assert_eq(tools.exec_records().length(), 0)
+  guard turn.tool_results
+    is [NotExecuted(reason=SchemaMismatch(expected~, actual~, ..), ..)] else {
+    fail("expected zero-arg tool with malformed JSON to be pre-rejected")
+  }
+  assert_true(expected.contains("valid JSON object"))
+  assert_true(actual.contains("malformed"))
+}
+
+///|
+async test "t07_schema_mismatch_includes_required_fields" {
+  let def = t07_tool_def("create_item", {
+    "type": "object",
+    "properties": {
+      "title": { "type": "string" },
+      "count": { "type": "integer" },
+    },
+    "required": ["title", "count"],
+  })
+  let tools = @test_support.RecordingToolProvider([def], Map::from_array([]))
+  let model = @test_support.ScriptedModel([
+    Respond(
+      @test_support.tk_tool_call_response("create_item", "tc_schema", {
+        "title": 42,
+      }),
+    ),
+    Respond(@test_support.tk_stop_response("fixed")),
+  ])
+  let store = @test_support.RecordingSessionPort()
+  let agent = @posoco.Agent(
+    events=@posoco.EventSystem(),
+    exts=[
+      @test_support.tk_ext(id="model", model=Some(model)),
+      @test_support.tk_ext(id="tools", tools=[tools]),
+      @test_support.tk_ext(id="io", sessions=[store]),
+    ],
+    config=err_config(),
+  )
+  let turn = agent.run_turn(@test_support.tk_user_msg("create"), "s_req")
+  assert_eq(tools.exec_records().length(), 0)
+  guard turn.tool_results
+    is [NotExecuted(reason=SchemaMismatch(expected~, ..), ..)] else {
+    fail("expected SchemaMismatch for invalid tool arguments")
+  }
+  assert_true(expected.contains("required: [title, count]"))
 }

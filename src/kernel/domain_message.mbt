@@ -75,12 +75,10 @@ pub fn ToolName::to_string(self : ToolName) -> String {
 }
 
 ///|
-/// Tool arguments as parsed JSON. This is the post-parsing representation: if
-/// the model stream produced malformed JSON, the reducer has already terminated
-/// the Run with `ModelParseFailure` before this type is constructed. Therefore
-/// any `ToolCall` reaching the scheduler has well-formed arguments,
-/// but the arguments may still fail the catalog schema (handled separately as
-/// `NotExecuted(SchemaMismatch)`).
+/// Tool arguments as parsed JSON. Any `ToolCall` reaching the scheduler has
+/// well-formed, schema-valid arguments; malformed streamed JSON on a normal
+/// finish is tracked on `Completion.malformed_tool_call_ids` and pre-rejected
+/// by the reducer as `NotExecuted(SchemaMismatch)` before execution.
 #derive(Eq, Debug)
 pub(all) struct ToolCall {
   call_id : CallId
@@ -178,8 +176,9 @@ pub impl Show for FinishReason with fn to_string(self : FinishReason) -> String 
 ///   No provider was entered for this call; the model replans from the
 ///   appended message instead of a tool result.
 ///
-/// Malformed-argument cases never reach this variant — they are
-/// `ModelParseFailure` at the reducer boundary.
+/// Malformed streamed JSON arguments on a normal finish are pre-rejected as
+/// `SchemaMismatch` (with required-field hints); length-truncated streams still
+/// fail with `ModelParseFailure`.
 #derive(Eq, Debug)
 pub(all) enum NotExecutedReason {
   UnknownTool
