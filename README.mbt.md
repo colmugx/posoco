@@ -12,7 +12,7 @@ the core never dictates shape.
 ## Installation
 
 ```bash
-moon add colmugx/posoco@0.28.2
+moon add colmugx/posoco@0.28.3
 ```
 
 Posoco is the runtime; it ships no model and no provider credentials. Three
@@ -278,10 +278,6 @@ Pick by the shape you need: Posoco when the loop and the seams should be yours;
 No. Model access is the `ModelPort` you inject; providers, OAuth and the
 model-slot router live in
 [`colmugx/posoco-extension`](https://github.com/colmugx/posoco-extension).
-
-**Does Posoco run the agent loop for me?**
-Yes. 0.28.2plement ports and call `agent.run_turn(message, session_id)`; tool
-rounds, compaction, cancellation and terminal events are the core's job.
 
 ## Choose Posoco when
 
