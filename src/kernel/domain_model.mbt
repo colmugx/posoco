@@ -62,6 +62,7 @@ pub fn Usage::validate(self : Usage) -> Result[Unit, String] {
 pub(all) struct Completion {
   message : CompletionPayload
   usage : Usage?
+  malformed_tool_call_ids : Array[CallId]
 }
 
 ///|
@@ -89,6 +90,7 @@ pub fn Completion::Completion(
   reasoning~ : Reasoning?,
   finish_reason~ : FinishReason,
   usage~ : Usage?,
+  malformed_tool_call_ids~ : Array[CallId] = [],
 ) -> Completion {
   let message : CompletionPayload = {
     content: content.copy(),
@@ -96,7 +98,20 @@ pub fn Completion::Completion(
     reasoning,
     finish_reason,
   }
-  { message, usage, }
+  { message, usage, malformed_tool_call_ids: malformed_tool_call_ids.copy(), }
+}
+
+///|
+pub fn Completion::malformed_tool_call_ids(self : Completion) -> Array[CallId] {
+  self.malformed_tool_call_ids.copy()
+}
+
+///|
+pub fn Completion::is_malformed_tool_call(
+  self : Completion,
+  call_id : CallId,
+) -> Bool {
+  self.malformed_tool_call_ids.contains(call_id)
 }
 
 ///|

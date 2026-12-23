@@ -34,6 +34,7 @@ fn snapshot_completion(completion : @kernel.Completion) -> @kernel.Completion {
     reasoning=msg.reasoning,
     finish_reason=msg.finish_reason,
     usage=completion.usage,
+    malformed_tool_call_ids=completion.malformed_tool_call_ids,
   )
 }
 

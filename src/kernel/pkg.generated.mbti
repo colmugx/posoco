@@ -72,10 +72,13 @@ pub impl Show for CompactTrigger
 pub(all) struct Completion {
   message : CompletionPayload
   usage : Usage?
+  malformed_tool_call_ids : Array[CallId]
 }
-pub fn Completion::Completion(content~ : Array[Content], tool_calls~ : Array[ToolCall], reasoning~ : Reasoning?, finish_reason~ : FinishReason, usage~ : Usage?) -> Self
+pub fn Completion::Completion(content~ : Array[Content], tool_calls~ : Array[ToolCall], reasoning~ : Reasoning?, finish_reason~ : FinishReason, usage~ : Usage?, malformed_tool_call_ids? : Array[CallId]) -> Self
 pub fn Completion::finish_reason(Self) -> FinishReason
 pub fn Completion::has_tool_calls(Self) -> Bool
+pub fn Completion::is_malformed_tool_call(Self, CallId) -> Bool
+pub fn Completion::malformed_tool_call_ids(Self) -> Array[CallId]
 pub fn Completion::tool_calls(Self) -> Array[ToolCall]
 
 #derive(Eq, @debug.Debug)
