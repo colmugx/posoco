@@ -256,7 +256,12 @@ fn reduce_model_completed_with_tools(
       )
     }
     seen[id_str] = ()
-    match classify_rejected_outcome(catalog, call) {
+    match
+      classify_rejected_outcome(
+        catalog,
+        call,
+        malformed_arguments=completion.is_malformed_tool_call(call.call_id),
+      ) {
       Some(outcome) => {
         let current_results = match tool_results {
           Some(r) => r
@@ -386,6 +391,7 @@ pub fn classify_rejected_outcome(
   catalog : ToolCatalogSnapshot,
   call : @kernel.ToolCall,
   direct~ : Bool = true,
+  malformed_arguments~ : Bool = false,
 ) -> @kernel.ToolOutcome? {
   let entry = match catalog.find(call.name) {
     Some(entry) => entry
@@ -397,6 +403,21 @@ pub fn classify_rejected_outcome(
   if entry.definition.exposure is Disabled ||
     (direct && entry.definition.exposure is Deferred) {
     return Some(NotExecuted(reason=NotOffered, original_call_id=call.call_id))
+  }
+  if malformed_arguments {
+    let required_hint = format_required_hint(
+      extract_required_fields(entry.definition.input_schema),
+    )
+    return Some(
+      NotExecuted(
+        reason=SchemaMismatch(
+          json_path="$",
+          expected="valid JSON object" + required_hint,
+          actual="malformed tool-call arguments JSON; raw identifiers and payload omitted",
+        ),
+        original_call_id=call.call_id,
+      ),
+    )
   }
   match catalog.validate_known_arguments(call.name, call.arguments) {
     None => Some(NotExecuted(reason=UnknownTool, original_call_id=call.call_id))

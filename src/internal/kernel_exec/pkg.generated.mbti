@@ -12,7 +12,7 @@ import {
 // Values
 pub fn append_step_context(RunState, Array[@kernel.Message]) -> ReduceOutput raise KernelError
 
-pub fn classify_rejected_outcome(ToolCatalogSnapshot, @kernel.ToolCall, direct? : Bool) -> @kernel.ToolOutcome?
+pub fn classify_rejected_outcome(ToolCatalogSnapshot, @kernel.ToolCall, direct? : Bool, malformed_arguments? : Bool) -> @kernel.ToolOutcome?
 
 pub fn declare_tool_child(RunState, ToolCatalogSnapshot, @kernel.EffectId, @kernel.ToolName, @json.Json, Array[String], Int32?) -> (ReduceOutput, Effect, @kernel.ToolOutcome?) raise KernelError
 
