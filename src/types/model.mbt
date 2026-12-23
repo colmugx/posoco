@@ -228,7 +228,7 @@ pub fn StreamAccumulator::push(
 /// T07 error-transparency: length-truncated malformed tool-call argument JSON
 /// raises `ModelError::ResponseParse`. On a normal finish, malformed JSON is
 /// recorded in `Completion.malformed_tool_call_ids` with a `{}` replay
-/// placeholder so the kernel pre-pass rejects it as `NotExecuted(SchemaMismatch)`
+/// placeholder so the kernel pre-pass rejects it as `NotExecuted(MalformedArguments)`
 /// instead of silently executing it as empty arguments.
 pub fn StreamAccumulator::to_completion(
   self : StreamAccumulator,
