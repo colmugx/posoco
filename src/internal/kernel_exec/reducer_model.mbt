@@ -405,15 +405,12 @@ pub fn classify_rejected_outcome(
     return Some(NotExecuted(reason=NotOffered, original_call_id=call.call_id))
   }
   if malformed_arguments {
-    let required_hint = format_required_hint(
-      extract_required_fields(entry.definition.input_schema),
-    )
+    let required = extract_required_fields(entry.definition.input_schema)
     return Some(
       NotExecuted(
-        reason=SchemaMismatch(
-          json_path="$",
-          expected="valid JSON object" + required_hint,
-          actual="malformed tool-call arguments JSON; raw identifiers and payload omitted",
+        reason=MalformedArguments(
+          detail="malformed tool-call arguments JSON; raw identifiers and payload omitted",
+          required~,
         ),
         original_call_id=call.call_id,
       ),
@@ -428,6 +425,7 @@ pub fn classify_rejected_outcome(
             json_path=diag.json_path,
             expected=diag.expected,
             actual=diag.actual,
+            required=diag.required,
           ),
           original_call_id=call.call_id,
         ),

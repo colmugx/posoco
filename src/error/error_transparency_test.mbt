@@ -680,18 +680,21 @@ async test "t07_malformed_tool_json_recovers_with_required_hint" {
   }
   guard turn.tool_results[1]
     is NotExecuted(
-      reason=SchemaMismatch(json_path~, expected~, actual~),
+      reason=MalformedArguments(detail~, required~) as reason,
       original_call_id~,
     ) else {
     fail(
-      "expected index 1 malformed tool call to be pre-rejected as SchemaMismatch",
+      "expected index 1 malformed tool call to be pre-rejected as MalformedArguments",
     )
   }
   assert_eq(original_call_id.to_string(), "tc_bad")
-  assert_eq(json_path, "$")
-  assert_true(expected.contains("required: [path, content]"))
-  assert_true(actual.contains("malformed"))
-  assert_true(!actual.contains("RAW_TOOL_SECRET"))
+  assert_eq(required, ["path", "content"])
+  assert_true(detail.contains("malformed"))
+  assert_true(!detail.contains("RAW_TOOL_SECRET"))
+  let explained = reason.explain(tool_name="write_file")
+  assert_true(explained.contains("Tool 'write_file'"))
+  assert_true(explained.contains("Required fields: [path, content]"))
+  assert_true(!explained.contains("RAW_TOOL_SECRET"))
   guard turn.tool_results[2] is Success(content="written", ..) else {
     fail("expected retried tool call to succeed")
   }
@@ -742,11 +745,12 @@ async test "t07_malformed_tool_json_zero_arg_tool_never_silently_executes" {
   let turn = agent.run_turn(@test_support.tk_user_msg("ping"), "s_zero")
   assert_eq(tools.exec_records().length(), 0)
   guard turn.tool_results
-    is [NotExecuted(reason=SchemaMismatch(expected~, actual~, ..), ..)] else {
+    is [NotExecuted(reason=MalformedArguments(detail~, required~) as reason, ..)] else {
     fail("expected zero-arg tool with malformed JSON to be pre-rejected")
   }
-  assert_true(expected.contains("valid JSON object"))
-  assert_true(actual.contains("malformed"))
+  assert_eq(required, [])
+  assert_true(detail.contains("malformed"))
+  assert_true(reason.explain(tool_name="ping").contains("valid JSON object"))
 }
 
 ///|
@@ -781,8 +785,12 @@ async test "t07_schema_mismatch_includes_required_fields" {
   let turn = agent.run_turn(@test_support.tk_user_msg("create"), "s_req")
   assert_eq(tools.exec_records().length(), 0)
   guard turn.tool_results
-    is [NotExecuted(reason=SchemaMismatch(expected~, ..), ..)] else {
+    is [NotExecuted(reason=SchemaMismatch(required~, ..) as reason, ..)] else {
     fail("expected SchemaMismatch for invalid tool arguments")
   }
-  assert_true(expected.contains("required: [title, count]"))
+  assert_eq(required, ["title", "count"])
+  assert_true(reason.to_string().contains("required=[title, count]"))
+  let explained = reason.explain(tool_name="create_item")
+  assert_true(explained.contains("Tool 'create_item'"))
+  assert_true(explained.contains("Required fields: [title, count]"))
 }

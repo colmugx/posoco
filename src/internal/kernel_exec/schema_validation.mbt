@@ -45,6 +45,7 @@ fn validate_compiled(
         json_path: dollar_path(fault.instance_path),
         expected: "\{fault.keyword} (\{fault.schema_path})",
         actual: fault.message,
+        required: [],
       })
     [] => Ok(())
   }
@@ -58,18 +59,21 @@ fn evaluation_error_diagnostic(error : Error) -> @kernel.SchemaDiagnostic {
         json_path: "$",
         expected: "arguments within evaluation depth limit",
         actual: "arguments exceed depth \{limit}",
+        required: [],
       }
     @json-schema.EvaluationError::InvalidNumber(path~) =>
       {
         json_path: dollar_path(path),
         expected: "representable number",
         actual: "argument is not a representable number",
+        required: [],
       }
     _ =>
       {
         json_path: "$",
         expected: "evaluable arguments",
         actual: "arguments failed schema evaluation",
+        required: [],
       }
   }
 }
@@ -125,14 +129,5 @@ fn extract_required_fields(schema : Json) -> Array[String] {
         _ => []
       }
     _ => []
-  }
-}
-
-///|
-fn format_required_hint(required : Array[String]) -> String {
-  if required.is_empty() {
-    ""
-  } else {
-    "; required: [" + required.join(", ") + "]"
   }
 }
