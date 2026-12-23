@@ -107,3 +107,32 @@ fn dollar_path(pointer : String) -> String {
   }
   builder.to_string()
 }
+
+///|
+fn extract_required_fields(schema : Json) -> Array[String] {
+  match schema {
+    Object(fields) =>
+      match fields.get("required") {
+        Some(Array(items)) => {
+          let required : Array[String] = []
+          for item in items {
+            if item is String(name) && name != "" {
+              required.push(name)
+            }
+          }
+          required
+        }
+        _ => []
+      }
+    _ => []
+  }
+}
+
+///|
+fn format_required_hint(required : Array[String]) -> String {
+  if required.is_empty() {
+    ""
+  } else {
+    "; required: [" + required.join(", ") + "]"
+  }
+}

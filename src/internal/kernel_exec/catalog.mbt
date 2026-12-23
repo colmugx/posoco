@@ -240,9 +240,27 @@ fn ToolCatalogSnapshot::validate_known_arguments(
   name : @kernel.ToolName,
   arguments : Json,
 ) -> Result[Unit, @kernel.SchemaDiagnostic]? {
+  let key = name.to_string()
+  let required_hint = match self.by_name.get(key) {
+    Some(entry) =>
+      format_required_hint(
+        extract_required_fields(entry.definition.input_schema),
+      )
+    None => ""
+  }
   self.compiled
-  .get(name.to_string())
-  .map(schema => validate_compiled(schema, arguments))
+  .get(key)
+  .map(schema => {
+    match validate_compiled(schema, arguments) {
+      Ok(_) => Ok(())
+      Err(diag) =>
+        Err({
+          json_path: diag.json_path,
+          expected: diag.expected + required_hint,
+          actual: diag.actual,
+        })
+    }
+  })
 }
 
 ///|
