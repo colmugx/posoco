@@ -225,9 +225,11 @@ pub fn StreamAccumulator::push(
 ///|
 /// Assemble accumulated stream chunks into a canonical `@kernel.Completion`.
 ///
-/// T07 error-transparency: malformed tool-call argument JSON raises
-/// `ModelError::ResponseParse` instead of silently becoming `{}`. This
-/// prevents a corrupted stream from masquerading as a valid empty-args call.
+/// T07 error-transparency: length-truncated malformed tool-call argument JSON
+/// raises `ModelError::ResponseParse`. On a normal finish, malformed JSON is
+/// recorded in `Completion.malformed_tool_call_ids` with a `{}` replay
+/// placeholder so the kernel pre-pass rejects it as `NotExecuted(SchemaMismatch)`
+/// instead of silently executing it as empty arguments.
 pub fn StreamAccumulator::to_completion(
   self : StreamAccumulator,
 ) -> @kernel.Completion raise @error.ModelError {
@@ -248,7 +250,14 @@ pub fn StreamAccumulator::to_completion(
     Err(reason) => raise ResponseParse("invalid accumulated usage: " + reason)
     Ok(_) => ()
   }
+  let finish : @kernel.FinishReason = match self.finish_reason {
+    "stop" => Stop
+    "length" => Length
+    "tool_calls" | "toolcalls" => ToolCalls
+    other => Other(other)
+  }
   let tool_calls : Array[@kernel.ToolCall] = []
+  let malformed_tool_call_ids : Array[@kernel.CallId] = []
   for index, tc in self.tool_calls {
     if tc.id == "" {
       raise ResponseParse(
@@ -266,17 +275,20 @@ pub fn StreamAccumulator::to_completion(
         "incomplete streamed tool call at index \{index}: missing arguments JSON",
       )
     }
+    let call_id = @kernel.CallId::unchecked(tc.id)
+    let name = @kernel.ToolName::unchecked(tc.name)
     let args : Json = @json.parse(tc_args) catch {
       _ =>
-        raise ResponseParse(
-          "malformed tool-call arguments JSON at index \{index}; raw identifiers and payload omitted",
-        )
+        if finish is Length {
+          raise ResponseParse(
+            "malformed tool-call arguments JSON at index \{index}; raw identifiers and payload omitted",
+          )
+        } else {
+          malformed_tool_call_ids.push(call_id)
+          Json::object(Map::from_array([]))
+        }
     }
-    tool_calls.push({
-      call_id: @kernel.CallId::unchecked(tc.id),
-      name: @kernel.ToolName::unchecked(tc.name),
-      arguments: args,
-    })
+    tool_calls.push({ call_id, name, arguments: args, })
   }
   let reasoning_text = self.reasoning()
   let reasoning_opt : @kernel.Reasoning? = if reasoning_text == "" {
@@ -289,12 +301,6 @@ pub fn StreamAccumulator::to_completion(
     []
   } else {
     [Text(text)]
-  }
-  let finish : @kernel.FinishReason = match self.finish_reason {
-    "stop" => Stop
-    "length" => Length
-    "tool_calls" | "toolcalls" => ToolCalls
-    other => Other(other)
   }
   let usage : @kernel.Usage? = if self.usage_total is Some(_) ||
     self.usage_input is Some(_) ||
@@ -311,5 +317,6 @@ pub fn StreamAccumulator::to_completion(
     reasoning=reasoning_opt,
     finish_reason=finish,
     usage~,
+    malformed_tool_call_ids~,
   )
 }
