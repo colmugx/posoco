@@ -1,9 +1,9 @@
 ///|
-pub struct ControlCore {
-  priv mailbox : &@puppetry.Mailbox
-  priv inbox : @puppetry.MessageInbox
-  priv mut seq : Int32
-  priv mut abort_hook : ((@kernel.RunId) -> Unit)?
+struct ControlCore {
+  mailbox : &@puppetry.Mailbox
+  inbox : @puppetry.MessageInbox
+  mut seq : Int32
+  mut abort_hook : ((@kernel.RunId) -> Unit)?
 }
 
 ///|

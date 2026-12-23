@@ -13,11 +13,11 @@ priv struct Execution {
 }
 
 ///|
-pub struct OperationGuard {
-  priv mut current_id : String?
-  priv mut current_session : String?
-  priv mut current_origin : String?
-  priv mut execution : Execution?
+struct OperationGuard {
+  mut current_id : String?
+  mut current_session : String?
+  mut current_origin : String?
+  mut execution : Execution?
 }
 
 ///|

@@ -2,9 +2,9 @@
 /// Instance-level event resource. Create it before constructing publishers,
 /// then transfer its lifetime to exactly one Agent with `events=system`.
 /// Ordinary publishers receive only the owner-bound `Events` capability.
-pub struct EventSystem {
-  priv runtime : @event_runtime.EventRuntime
-  priv mut owned : Bool
+struct EventSystem {
+  runtime : @event_runtime.EventRuntime
+  mut owned : Bool
 }
 
 ///|

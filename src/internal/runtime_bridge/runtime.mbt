@@ -1,12 +1,12 @@
 ///|
 
 ///|
-pub struct RuntimeHostShim {
-  priv inner : &@runtime.Runtime
-  priv bindings : Ref[Map[String, &@port.ToolProvider]]
-  priv incomplete : Map[(String, Int32), @kernel.InvocationScope]
-  priv on_cleanup_failure : (String) -> Unit
-  priv cancel_settle_ms : Int32
+struct RuntimeHostShim {
+  inner : &@runtime.Runtime
+  bindings : Ref[Map[String, &@port.ToolProvider]]
+  incomplete : Map[(String, Int32), @kernel.InvocationScope]
+  on_cleanup_failure : (String) -> Unit
+  cancel_settle_ms : Int32
 }
 
 ///|

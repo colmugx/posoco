@@ -1,14 +1,14 @@
 ///|
 /// Opaque host-side control handle owned by one Agent.
-pub struct AgentControl {
-  priv core : @agent_runtime.ControlCore
+struct AgentControl {
+  core : @agent_runtime.ControlCore
 }
 
 ///|
 /// Opaque handle on the turn that currently accepts control messages.
 #derive(Eq)
-pub struct MessageTarget {
-  priv address : @puppetry.MessageAddress
+struct MessageTarget {
+  address : @puppetry.MessageAddress
 }
 
 ///|

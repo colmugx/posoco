@@ -149,10 +149,10 @@ pub extend UiListenerFailure with Debug::{to_repr}
 
 ///|
 /// Live push subscription delivering changes in commit order.
-pub struct UiSubscription {
-  priv id_ : Int32
-  priv is_active_ : () -> Bool
-  priv unsubscribe_ : () -> Unit
+struct UiSubscription {
+  id_ : Int32
+  is_active_ : () -> Bool
+  unsubscribe_ : () -> Unit
 }
 
 ///|
@@ -196,30 +196,27 @@ pub(all) struct UiObservation {
 
 ///|
 /// Host observation, interaction and action handle, owned by the Agent.
-pub struct UiHost {
-  priv snapshot_ : () -> Result[UiBaseline, UiResourceError]
-  priv changes_since_ : (UiCursor) -> Result[UiChanges, UiResourceError]
-  priv interactions_since_ : (UiCursor) -> Result[
+struct UiHost {
+  snapshot_ : () -> Result[UiBaseline, UiResourceError]
+  changes_since_ : (UiCursor) -> Result[UiChanges, UiResourceError]
+  interactions_since_ : (UiCursor) -> Result[
     UiInteractionChanges,
     UiResourceError,
   ]
-  priv dispatch_ : async (UiActionRequest) -> Result[
-    UiActionResult,
-    UiResourceError,
-  ] noraise
-  priv answer_ : (UiInteractionAnswerRequest) -> Result[
+  dispatch_ : async (UiActionRequest) -> Result[UiActionResult, UiResourceError] noraise
+  answer_ : (UiInteractionAnswerRequest) -> Result[
     UiInteractionAnswerReceipt,
     UiInteractionError,
   ]
-  priv dismiss_ : (UiInteractionRef, String) -> Result[
+  dismiss_ : (UiInteractionRef, String) -> Result[
     UiInteractionOutcome,
     UiInteractionError,
   ]
-  priv subscribe_ : (
+  subscribe_ : (
     (UiFeedBatch) -> Result[Unit, String],
     (UiListenerFailure) -> Unit,
   ) -> Result[UiObservation, UiResourceError]
-  priv connect_ : (UiHostCapabilities) -> Result[
+  connect_ : (UiHostCapabilities) -> Result[
     UiHostConnection,
     UiInteractionError,
   ]

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/port"
 
 import {
@@ -108,9 +108,7 @@ pub fn CommandType::equal(Self, Self) -> Bool
 pub fn CommandType::not_equal(Self, Self) -> Bool
 pub fn CommandType::to_repr(Self) -> @debug.Repr
 
-pub struct CompositionView {
-  // private fields
-}
+type CompositionView
 pub fn CompositionView::decision(Self) -> &DecisionPort?
 pub fn CompositionView::events(Self) -> @events.Events?
 pub fn CompositionView::log(Self) -> &LogPort?
@@ -380,9 +378,7 @@ pub fn SessionSlice::equal(Self, Self) -> Bool
 pub fn SessionSlice::not_equal(Self, Self) -> Bool
 pub fn SessionSlice::to_repr(Self) -> @debug.Repr
 
-pub struct TaskHandle {
-  // private fields
-}
+type TaskHandle
 pub fn TaskHandle::cancel(Self) -> Unit
 pub fn TaskHandle::from_callbacks(receipt~ : TaskReceipt, wait~ : async (TaskReceipt) -> TaskOutcome, cancel~ : (TaskReceipt) -> Unit) -> Self
 pub fn TaskHandle::receipt(Self) -> TaskReceipt
@@ -448,9 +444,7 @@ pub fn TaskSubmitError::equal(Self, Self) -> Bool
 pub fn TaskSubmitError::not_equal(Self, Self) -> Bool
 pub fn TaskSubmitError::to_repr(Self) -> @debug.Repr
 
-pub struct Tasks {
-  // private fields
-}
+type Tasks
 pub fn Tasks::from_submit(submit~ : (TaskSpec) -> Result[TaskHandle, TaskSubmitError]) -> Self
 pub fn Tasks::submit(Self, TaskSpec) -> Result[TaskHandle, TaskSubmitError]
 
@@ -506,9 +500,7 @@ pub fn ToolContributionState::to_repr(Self) -> @debug.Repr
 pub fn ToolContributionState::to_string(Self) -> String
 pub impl Show for ToolContributionState
 
-pub struct ToolContributions {
-  // private fields
-}
+type ToolContributions
 pub fn ToolContributions::from_callbacks(owner~ : String, replace~ : async (&ToolProvider, (async () -> Result[Unit, String])?) -> Result[ToolContributionCommit, ToolContributionError] noraise, withdraw~ : async (ToolWithdrawMode) -> Result[ToolContributionCommit, ToolContributionError] noraise, revision~ : () -> Int32?, state~ : () -> ToolContributionState) -> Self
 pub fn ToolContributions::owner(Self) -> String
 pub async fn ToolContributions::replace(Self, provider~ : &ToolProvider, retire? : async () -> Result[Unit, String]) -> Result[ToolContributionCommit, ToolContributionError] noraise
@@ -685,9 +677,7 @@ pub fn UiHint::equal(Self, Self) -> Bool
 pub fn UiHint::not_equal(Self, Self) -> Bool
 pub fn UiHint::to_repr(Self) -> @debug.Repr
 
-pub struct UiHost {
-  // private fields
-}
+type UiHost
 pub fn UiHost::answer(Self, request~ : UiInteractionAnswerRequest) -> Result[UiInteractionAnswerReceipt, UiInteractionError]
 pub fn UiHost::changes_since(Self, cursor~ : UiCursor) -> Result[UiChanges, UiResourceError]
 pub fn UiHost::connect(Self, capabilities~ : UiHostCapabilities) -> Result[UiHostConnection, UiInteractionError]
@@ -709,9 +699,7 @@ pub fn UiHostCapabilities::new(resource_kinds? : Array[UiResourceKind], fallback
 pub fn UiHostCapabilities::not_equal(Self, Self) -> Bool
 pub fn UiHostCapabilities::to_repr(Self) -> @debug.Repr
 
-pub struct UiHostConnection {
-  // private fields
-}
+type UiHostConnection
 pub fn UiHostConnection::answer(Self, request~ : UiInteractionAnswerRequest) -> Result[UiInteractionAnswerReceipt, UiInteractionError]
 pub fn UiHostConnection::detach(Self) -> Result[Unit, UiInteractionError]
 pub fn UiHostConnection::dismiss(Self, interaction~ : UiInteractionRef, reason? : String) -> Result[UiInteractionOutcome, UiInteractionError]
@@ -883,9 +871,7 @@ pub fn UiInteractionSnapshot::equal(Self, Self) -> Bool
 pub fn UiInteractionSnapshot::not_equal(Self, Self) -> Bool
 pub fn UiInteractionSnapshot::to_repr(Self) -> @debug.Repr
 
-pub struct UiInteractions {
-  // private fields
-}
+type UiInteractions
 pub async fn UiInteractions::ask(Self, request~ : UiInteractionRequest) -> Result[UiInteractionAnswer, UiInteractionError] noraise
 pub fn UiInteractions::find(Self, request_id~ : String) -> Result[UiInteractionSnapshot, UiInteractionError]
 pub fn UiInteractions::from_callbacks(owner~ : String, open~ : (UiInteractionRequest) -> Result[UiInteractionSnapshot, UiInteractionError], wait~ : async (UiInteractionRef) -> Result[UiInteractionAnswer, UiInteractionError] noraise, withdraw~ : (UiInteractionRef) -> Result[UiInteractionOutcome, UiInteractionError], find? : (String) -> Result[UiInteractionSnapshot, UiInteractionError], ask? : async (UiInteractionRequest) -> Result[UiInteractionAnswer, UiInteractionError] noraise) -> Self
@@ -1049,9 +1035,7 @@ pub fn UiResourceSnapshot::equal(Self, Self) -> Bool
 pub fn UiResourceSnapshot::not_equal(Self, Self) -> Bool
 pub fn UiResourceSnapshot::to_repr(Self) -> @debug.Repr
 
-pub struct UiResources {
-  // private fields
-}
+type UiResources
 pub fn UiResources::from_callbacks(owner~ : String, publish~ : (UiResourceDraft) -> Result[UiResourceSnapshot, UiResourceError], replace~ : (UiResourceDraft, Int32) -> Result[UiResourceSnapshot, UiResourceError], remove~ : (UiResourceRef) -> Result[Int32, UiResourceError], set_action_handler~ : (async (UiActionInvocation) -> Result[Unit, String]) -> Result[Unit, UiResourceError], operation? : () -> Result[Self, UiResourceError], host_support? : (UiResourceRef) -> Result[Array[UiHostConnectionSupport], UiResourceError]) -> Self
 pub fn UiResources::host_support(Self, resource~ : UiResourceRef) -> Result[Array[UiHostConnectionSupport], UiResourceError]
 pub fn UiResources::operation(Self) -> Result[Self, UiResourceError]
@@ -1089,9 +1073,7 @@ pub fn UiSlot::to_repr(Self) -> @debug.Repr
 pub fn UiSlot::to_string(Self) -> String
 pub impl Show for UiSlot
 
-pub struct UiSubscription {
-  // private fields
-}
+type UiSubscription
 pub fn UiSubscription::from_callbacks(id~ : Int32, is_active~ : () -> Bool, unsubscribe~ : () -> Unit) -> Self
 pub fn UiSubscription::id(Self) -> Int32
 pub fn UiSubscription::is_active(Self) -> Bool
@@ -1108,9 +1090,7 @@ pub fn WakeupError::equal(Self, Self) -> Bool
 pub fn WakeupError::not_equal(Self, Self) -> Bool
 pub fn WakeupError::to_repr(Self) -> @debug.Repr
 
-pub struct WakeupPort {
-  // private fields
-}
+type WakeupPort
 pub fn WakeupPort::from_request(request~ : (String, String, String) -> Result[WakeupTicket, WakeupError]) -> Self
 pub fn WakeupPort::request(Self, session~ : String, tag~ : String, note? : String) -> Result[WakeupTicket, WakeupError]
 

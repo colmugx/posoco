@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/ui_runtime"
 
 import {
@@ -10,9 +10,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct UiRuntime {
-  // private fields
-}
+type UiRuntime
 pub fn UiRuntime::UiRuntime() -> Self
 pub fn UiRuntime::begin_operation(Self, String) -> Result[Unit, @port.UiResourceError]
 pub fn UiRuntime::capability(Self, String) -> @port.UiResources

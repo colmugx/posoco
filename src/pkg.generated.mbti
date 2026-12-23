@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco"
 
 import {
@@ -33,9 +33,7 @@ pub fn validate_args(@port.CommandDef, @json.Json) -> Result[@json.Json, String]
 // Errors
 
 // Types and methods
-pub struct Agent {
-  // private fields
-}
+type Agent
 pub fn Agent::Agent(exts~ : Array[&@port.Extension], config~ : AgentConfig, events~ : EventSystem, ui_projection? : Bool) -> Self raise @error.CompositionError
 pub fn Agent::commands(Self) -> Array[&@port.CommandPort]
 pub async fn Agent::compact_session(Self, String) -> @types.CompactOutcome raise @error.AgentError
@@ -66,9 +64,7 @@ pub struct AgentConfig {
   memory_inbound_timeout_ms : Int32?
 }
 
-pub struct AgentControl {
-  // private fields
-}
+type AgentControl
 pub fn AgentControl::abort_active(Self, String?) -> @runtime.EnqueueOutcome
 pub fn AgentControl::active_run_id(Self) -> @kernel.RunId?
 pub fn AgentControl::active_turn_id(Self) -> @kernel.TurnId?
@@ -78,18 +74,14 @@ pub fn AgentControl::enqueue_steer(Self, @kernel.Message, target? : MessageTarge
 pub fn AgentControl::pending_follow_ups(Self) -> Int32
 pub fn AgentControl::pending_steers(Self) -> Int32
 
-pub struct EventSystem {
-  // private fields
-}
+type EventSystem
 pub fn EventSystem::EventSystem() -> Self
 pub fn EventSystem::close(Self) -> Result[Unit, @events.EventError]
 pub fn EventSystem::publisher(Self, owner~ : String) -> Result[@events.Events, @events.EventError]
 pub fn EventSystem::subscribe(Self, (@events.EventEnvelope) -> Unit, namespace_? : @events.EventNamespace?) -> Result[@events.Subscription, @events.EventError]
 
 #derive(Eq)
-pub struct MessageTarget {
-  // private fields
-}
+type MessageTarget
 pub fn MessageTarget::equal(Self, Self) -> Bool
 pub fn MessageTarget::not_equal(Self, Self) -> Bool
 

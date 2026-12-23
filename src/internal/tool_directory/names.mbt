@@ -11,10 +11,10 @@ fn tool_provenance(tool : @kernel.ToolDef) -> String {
 ///|
 /// Shared collision scan for the composition passes that walk provider tool
 /// lists; each pass supplies its own source wording.
-pub struct ToolNameIndex {
+struct ToolNameIndex {
   /// Tool name → source labels in declaration order; `labels[0]` is the
   /// first declaration.
-  priv labels : Map[String, Array[String]]
+  labels : Map[String, Array[String]]
 }
 
 ///|

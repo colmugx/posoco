@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/kernel_exec"
 
 import {
@@ -425,9 +425,7 @@ pub(all) struct ToolFailedPayload {
 }
 pub fn ToolFailedPayload::tool_call(Self) -> @kernel.ToolCall
 
-pub struct ToolLaunchGate {
-  // private fields
-}
+type ToolLaunchGate
 pub fn ToolLaunchGate::ToolLaunchGate() -> Self
 pub fn ToolLaunchGate::clear_run(Self, String) -> Unit
 pub fn ToolLaunchGate::record_refusal(Self, String, Int32, @kernel.NotExecutedReason) -> Unit

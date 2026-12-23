@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/runtime"
 
 import {
@@ -36,9 +36,7 @@ pub(all) enum EnqueueOutcome {
 pub fn EnqueueOutcome::to_string(Self) -> String
 pub impl Show for EnqueueOutcome
 
-pub struct PortRuntime {
-  // private fields
-}
+type PortRuntime
 pub fn PortRuntime::PortRuntime(model~ : &@port.ModelPort) -> Self
 pub async fn PortRuntime::call_model(Self, @kernel.InvocationScope, ArrayView[@kernel.Message], Array[@kernel.ToolDef], @json.Json, ((@types.StreamChunk) -> Unit)?) -> Result[@kernel.ModelCallResult, @kernel.ModelFailure]
 pub async fn PortRuntime::cancel_effects(Self, run_id~ : @kernel.RunId, Array[@kernel.EffectId], @kernel.CancelReason) -> Array[(@kernel.EffectId, @kernel.CancelDisposition)]

@@ -27,24 +27,24 @@ priv struct WakeupPending {
 }
 
 ///|
-pub struct WakeupRuntime {
-  priv mut scope_active : Bool
-  priv mut closed : Bool
-  priv mut active_session : String?
+struct WakeupRuntime {
+  mut scope_active : Bool
+  mut closed : Bool
+  mut active_session : String?
   /// Bumped on every binding change; stale tickets can never execute.
-  priv mut active_generation : Int32
-  priv mut next_ticket_seq : Int32
-  priv mut next_operation_seq : Int32
-  priv wake : @cond_var.Cond
+  mut active_generation : Int32
+  mut next_ticket_seq : Int32
+  mut next_operation_seq : Int32
+  wake : @cond_var.Cond
   /// Monotonic state-change count, compared instead of trusting broadcast
   /// timing so a notification landing between a check and `wait` is lost
   /// only if this counter did not move.
-  priv mut epoch : Int32
-  priv events : @event_runtime.EventRuntime
+  mut epoch : Int32
+  events : @event_runtime.EventRuntime
   /// Pending tickets in FIFO execution order.
-  priv order : Array[WakeupPending]
+  order : Array[WakeupPending]
   /// session → tag → pending entry (coalescing lookup).
-  priv by_key : Map[String, Map[String, WakeupPending]]
+  by_key : Map[String, Map[String, WakeupPending]]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/types"
 
 import {
@@ -97,9 +97,7 @@ pub fn Session::with_fork_lineage(Self, String, Int32) -> Self
 pub fn Session::with_parent_thread_id(Self, String) -> Self
 
 #derive(@debug.Debug)
-pub struct StreamAccumulator {
-  // private fields
-}
+type StreamAccumulator
 pub fn StreamAccumulator::StreamAccumulator() -> Self
 pub fn StreamAccumulator::push(Self, StreamChunk) -> Unit raise @error.ModelError
 pub fn StreamAccumulator::reasoning(Self) -> String

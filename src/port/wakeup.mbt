@@ -64,8 +64,8 @@ pub extend WakeupError with Debug::{to_repr}
 /// ticket and replace its note without another `wakeup_requested` event.
 /// A request made after a step snapshot remains pending even if the earlier
 /// message is committed.
-pub struct WakeupPort {
-  priv request_ : (String, String, String) -> Result[WakeupTicket, WakeupError]
+struct WakeupPort {
+  request_ : (String, String, String) -> Result[WakeupTicket, WakeupError]
 }
 
 ///|

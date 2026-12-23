@@ -1,7 +1,7 @@
 ///|
-pub struct ToolPublisher {
-  priv initial : &@port.ToolProvider
-  priv mut contributions : @port.ToolContributions?
+struct ToolPublisher {
+  initial : &@port.ToolProvider
+  mut contributions : @port.ToolContributions?
 }
 
 ///|

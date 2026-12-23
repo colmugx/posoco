@@ -1,7 +1,7 @@
 ///|
 /// Trusted final-gate refusals, distinguished from a host inventing NotExecuted.
-pub struct ToolLaunchGate {
-  priv refusals : Map[(String, Int32), @kernel.NotExecutedReason]
+struct ToolLaunchGate {
+  refusals : Map[(String, Int32), @kernel.NotExecutedReason]
 }
 
 ///|

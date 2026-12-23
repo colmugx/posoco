@@ -41,42 +41,42 @@ fn RuntimeConfig::to_call_options_json(self : RuntimeConfig) -> Json {
 }
 
 ///|
-pub struct AgentRuntime {
-  priv puppet : @puppetry.Puppet
-  priv model : &@port.ModelPort
-  priv events : @event_runtime.EventRuntime
-  priv hooks : Array[&@port.PipelineHook]
-  priv memory : Array[(String, &@port.MemoryPort)]
-  priv memory_inbound_attempted : Map[String, Bool]
-  priv sessions : Array[&@port.SessionPort]
-  priv lifecycle : Array[&@port.Lifecycle]
-  priv commands : Array[&@port.CommandPort]
-  priv builtin_command_port : BuiltinCommandPort
-  priv control : ControlCore
-  priv task_runtime : @task.TaskRuntime
-  priv operations : @operation_guard.OperationGuard
-  priv wakeup : @wakeup.WakeupRuntime
-  priv ui_runtime : @ui.UiRuntime
-  priv config : RuntimeConfig
-  priv mut next_catalog_version : Int32
-  priv tool_contributions : ToolContributionRegistry
-  priv tool_revocations : @puppetry.ToolRevocationFacts
-  priv binding_versions : Ref[Map[String, Int32]]
-  priv versions : @directory.ToolVersionLeases
-  priv tool_bindings : Ref[Map[String, &@port.ToolProvider]]
-  priv tool_runtime : RuntimeHostShim
-  priv mut next_run_seq : Int32
-  priv mut shutdown_started : Bool
-  priv mut shutdown_complete : Bool
-  priv mut next_lifecycle_shutdown : Int32
-  priv mut start_notified : Bool
-  priv mut turn_active : Bool
-  priv chunk_dispatcher : Ref[@chunk_dispatch.ChunkDispatcher?]
-  priv mut chunk_dispatcher_generation : Int32
-  priv progress : @session_state.SessionProgress
-  priv core_facts : @core_facts.CoreFacts
-  priv event_subscriber : @event_projection.EventProjection
-  priv session_output : @session_output.SessionOutput
+struct AgentRuntime {
+  puppet : @puppetry.Puppet
+  model : &@port.ModelPort
+  events : @event_runtime.EventRuntime
+  hooks : Array[&@port.PipelineHook]
+  memory : Array[(String, &@port.MemoryPort)]
+  memory_inbound_attempted : Map[String, Bool]
+  sessions : Array[&@port.SessionPort]
+  lifecycle : Array[&@port.Lifecycle]
+  commands : Array[&@port.CommandPort]
+  builtin_command_port : BuiltinCommandPort
+  control : ControlCore
+  task_runtime : @task.TaskRuntime
+  operations : @operation_guard.OperationGuard
+  wakeup : @wakeup.WakeupRuntime
+  ui_runtime : @ui.UiRuntime
+  config : RuntimeConfig
+  mut next_catalog_version : Int32
+  tool_contributions : ToolContributionRegistry
+  tool_revocations : @puppetry.ToolRevocationFacts
+  binding_versions : Ref[Map[String, Int32]]
+  versions : @directory.ToolVersionLeases
+  tool_bindings : Ref[Map[String, &@port.ToolProvider]]
+  tool_runtime : RuntimeHostShim
+  mut next_run_seq : Int32
+  mut shutdown_started : Bool
+  mut shutdown_complete : Bool
+  mut next_lifecycle_shutdown : Int32
+  mut start_notified : Bool
+  mut turn_active : Bool
+  chunk_dispatcher : Ref[@chunk_dispatch.ChunkDispatcher?]
+  mut chunk_dispatcher_generation : Int32
+  progress : @session_state.SessionProgress
+  core_facts : @core_facts.CoreFacts
+  event_subscriber : @event_projection.EventProjection
+  session_output : @session_output.SessionOutput
 }
 
 ///|

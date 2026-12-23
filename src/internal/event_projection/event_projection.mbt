@@ -7,15 +7,15 @@ priv struct PendingToolProjection {
 ///|
 /// Observer-side projection of committed Puppet envelopes: the Agent's own
 /// event subscriber. The pending-call correlation state and the whole
-pub struct EventProjection {
-  priv events : @event_runtime.EventRuntime
-  priv pending_calls : Map[String, PendingToolProjection]
-  priv chunk_dispatcher : Ref[@chunk_dispatch.ChunkDispatcher?]
+struct EventProjection {
+  events : @event_runtime.EventRuntime
+  pending_calls : Map[String, PendingToolProjection]
+  chunk_dispatcher : Ref[@chunk_dispatch.ChunkDispatcher?]
   /// Late-bound live context-state lookup (session id -> puppet state),
   /// wired after the runtime exists in `AgentRuntime::compose`. `None` (or
   /// a lookup returning `None`) projects nothing.
-  priv context_state_of : Ref[((String) -> @types.ContextState?)?]
-  priv acknowledge_message : ((String) -> Unit)?
+  context_state_of : Ref[((String) -> @types.ContextState?)?]
+  acknowledge_message : ((String) -> Unit)?
 }
 
 ///|

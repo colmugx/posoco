@@ -68,16 +68,16 @@ pub extend UiHostConnectionSupport with Debug::{to_repr}
 /// Explicit host lease. `detach` is idempotent; updating capabilities after
 /// detaching and answering through a detached lease are `HostUnavailable`.
 /// Once the Agent closed, every call is `Closed`.
-pub struct UiHostConnection {
-  priv id_ : Int32
-  priv is_connected_ : () -> Bool
-  priv update_ : (UiHostCapabilities) -> Result[Unit, UiInteractionError]
-  priv detach_ : () -> Result[Unit, UiInteractionError]
-  priv answer_ : (UiInteractionAnswerRequest) -> Result[
+struct UiHostConnection {
+  id_ : Int32
+  is_connected_ : () -> Bool
+  update_ : (UiHostCapabilities) -> Result[Unit, UiInteractionError]
+  detach_ : () -> Result[Unit, UiInteractionError]
+  answer_ : (UiInteractionAnswerRequest) -> Result[
     UiInteractionAnswerReceipt,
     UiInteractionError,
   ]
-  priv dismiss_ : (UiInteractionRef, String) -> Result[
+  dismiss_ : (UiInteractionRef, String) -> Result[
     UiInteractionOutcome,
     UiInteractionError,
   ]

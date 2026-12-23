@@ -2,10 +2,10 @@
 
 ///|
 /// Projects committed model, tool and step input facts to the session stores.
-pub struct SessionCheckpointSubscriber {
-  priv stores : Array[&@port.SessionPort]
-  priv progress : @session_state.SessionProgress
-  priv mut last_step_revision : Int32
+struct SessionCheckpointSubscriber {
+  stores : Array[&@port.SessionPort]
+  progress : @session_state.SessionProgress
+  mut last_step_revision : Int32
 }
 
 ///|

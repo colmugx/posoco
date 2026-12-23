@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/core_facts"
 
 import {
@@ -17,9 +17,7 @@ pub suberror CoreReadError {
 }
 
 // Types and methods
-pub struct CoreFacts {
-  // private fields
-}
+type CoreFacts
 pub fn CoreFacts::CoreFacts() -> Self
 pub fn CoreFacts::admit(Self, String, Array[@kernel.Message], Map[String, @json.Json], Array[@kernel.Message], String) -> Result[Unit, String]
 pub fn CoreFacts::capture_source(Self, String, String, Array[@kernel.Message], Int32) -> Unit

@@ -1,8 +1,8 @@
 ///|
-pub struct ToolVersionLeases {
-  priv mut captured : Array[Int32]
-  priv mut operation : Array[Int32]
-  priv mut retained : Array[Int32]
+struct ToolVersionLeases {
+  mut captured : Array[Int32]
+  mut operation : Array[Int32]
+  mut retained : Array[Int32]
 }
 
 ///|

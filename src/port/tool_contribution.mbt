@@ -131,18 +131,18 @@ pub impl Show for ToolContributionError with fn to_string(
 }
 
 ///|
-pub struct ToolContributions {
-  priv owner_ : String
-  priv replace_ : async (&ToolProvider, ToolRetire?) -> Result[
+struct ToolContributions {
+  owner_ : String
+  replace_ : async (&ToolProvider, ToolRetire?) -> Result[
     ToolContributionCommit,
     ToolContributionError,
   ] noraise
-  priv withdraw_ : async (ToolWithdrawMode) -> Result[
+  withdraw_ : async (ToolWithdrawMode) -> Result[
     ToolContributionCommit,
     ToolContributionError,
   ] noraise
-  priv revision_ : () -> Int32?
-  priv state_ : () -> ToolContributionState
+  revision_ : () -> Int32?
+  state_ : () -> ToolContributionState
 }
 
 ///|

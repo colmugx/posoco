@@ -34,17 +34,17 @@ priv struct CommittedStepDelivery {
 ///|
 /// Agent owns admission and settlement; the pump only selects and confirms
 /// messages. Selected entries stay here until their boundary commits.
-pub struct MessageInbox {
-  priv owner_id : Int32
-  priv mut operation_id : String?
-  priv mut session_id : String
-  priv mut address : MessageAddress?
-  priv mut step_open : Bool
-  priv pending : Array[PendingMessage]
-  priv mut initial_command_id : String?
-  priv mut on_follow_up_applied : ((QueuedMessage, MessageAddress) -> Unit)?
-  priv committed_steps : Array[CommittedStepDelivery]
-  priv mut on_step_delivery : ((QueuedMessage, String?) -> Unit)?
+struct MessageInbox {
+  owner_id : Int32
+  mut operation_id : String?
+  mut session_id : String
+  mut address : MessageAddress?
+  mut step_open : Bool
+  pending : Array[PendingMessage]
+  mut initial_command_id : String?
+  mut on_follow_up_applied : ((QueuedMessage, MessageAddress) -> Unit)?
+  committed_steps : Array[CommittedStepDelivery]
+  mut on_step_delivery : ((QueuedMessage, String?) -> Unit)?
 }
 
 ///|

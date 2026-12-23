@@ -69,55 +69,55 @@ priv struct UiSubscriber {
 }
 
 ///|
-pub struct UiRuntime {
-  priv generation : Int32
-  priv mut closed : Bool
+struct UiRuntime {
+  generation : Int32
+  mut closed : Bool
   /// Total accepted changes; `changes[i]` carries sequence `base_seq + i + 1`.
-  priv mut seq : Int32
-  priv mut base_seq : Int32
-  priv changes : Array[@port.UiResourceChange]
+  mut seq : Int32
+  mut base_seq : Int32
+  changes : Array[@port.UiResourceChange]
   /// `owner \u0000 key` → live snapshot.
-  priv live : Map[String, @port.UiResourceSnapshot]
+  live : Map[String, @port.UiResourceSnapshot]
   /// `owner \u0000 key` → highest revision ever accepted (tombstone against
   /// stale re-publish).
-  priv revisions : Map[String, Int32]
-  priv handlers : Map[String, @port.UiActionHandler]
+  revisions : Map[String, Int32]
+  handlers : Map[String, @port.UiActionHandler]
   /// Host-wide action idempotency table, keyed by `request_id` alone; bounded
   /// by `ui_receipt_window`.
-  priv receipts : Map[String, UiReceipt]
-  priv receipt_order : Array[String]
+  receipts : Map[String, UiReceipt]
+  receipt_order : Array[String]
   /// Interaction feed: same bounded-window mechanics as the resource feed.
-  priv mut interaction_seq : Int32
-  priv mut interaction_base_seq : Int32
-  priv interaction_changes : Array[@port.UiInteractionChange]
+  mut interaction_seq : Int32
+  mut interaction_base_seq : Int32
+  interaction_changes : Array[@port.UiInteractionChange]
   /// `owner \u0000 request_id` → open or retained question.
-  priv interactions : Map[String, UiInteractionRecord]
+  interactions : Map[String, UiInteractionRecord]
   /// Open questions in open order, so the host renders a stable list.
-  priv pending_order : Array[String]
+  pending_order : Array[String]
   /// Retained settled ids, oldest first; bounded by `ui_interaction_window`.
-  priv interaction_order : Array[String]
+  interaction_order : Array[String]
   /// Waiters block on this condition; the outcome check and the wait run
   /// without an await in between.
-  priv interaction_wake : @cond_var.Cond
-  priv subscribers : Map[Int32, UiSubscriber]
-  priv subscriber_order : Array[Int32]
-  priv mut next_subscriber : Int32
+  interaction_wake : @cond_var.Cond
+  subscribers : Map[Int32, UiSubscriber]
+  subscriber_order : Array[Int32]
+  mut next_subscriber : Int32
   /// Set while a delivery loop runs, so a re-entrant publish queues instead of
   /// recursing.
-  priv mut delivering : Bool
+  mut delivering : Bool
   /// The currently admitted operation, or `None` between operations.
-  priv mut current_operation : String?
+  mut current_operation : String?
   /// Operation id → keys it owns, in publish order.
-  priv operation_keys : Map[String, Array[String]]
+  operation_keys : Map[String, Array[String]]
   /// Resource key → the operation that owns it (`OperationBound` live
   /// resources only).
-  priv operation_bindings : Map[String, String]
+  operation_bindings : Map[String, String]
   /// Connected host leases, in attach order.
-  priv host_connections : Map[Int32, UiHostConnectionRecord]
-  priv host_connection_order : Array[Int32]
-  priv mut next_host_connection : Int32
+  host_connections : Map[Int32, UiHostConnectionRecord]
+  host_connection_order : Array[Int32]
+  mut next_host_connection : Int32
   /// Bumped whenever the connection registry changes; waiters re-check on it.
-  priv mut host_epoch : Int32
+  mut host_epoch : Int32
 }
 
 ///|

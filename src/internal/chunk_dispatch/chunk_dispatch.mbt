@@ -1,13 +1,13 @@
 ///|
 /// Buffered, per-turn dispatcher for `StreamChunk` telemetry. Chunk payloads
 /// are immutable scalar values; the dispatcher buffers only, and every
-pub struct ChunkDispatcher {
-  priv queue : @aqueue.Queue[@types.TurnEvent]
-  priv mut depth : Int32
-  priv mut dropped : Int32
-  priv mut closed : Bool
-  priv events : @event_runtime.EventRuntime
-  priv scope : @types.EventScope
+struct ChunkDispatcher {
+  queue : @aqueue.Queue[@types.TurnEvent]
+  mut depth : Int32
+  mut dropped : Int32
+  mut closed : Bool
+  events : @event_runtime.EventRuntime
+  scope : @types.EventScope
 }
 
 ///|

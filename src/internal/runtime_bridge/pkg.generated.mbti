@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/runtime_bridge"
 
 import {
@@ -17,9 +17,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct RuntimeHostShim {
-  // private fields
-}
+type RuntimeHostShim
 pub fn RuntimeHostShim::RuntimeHostShim(&@runtime.Runtime, @ref.Ref[Map[String, &@port.ToolProvider]], cancel_settle_ms~ : Int32, on_cleanup_failure? : (String) -> Unit) -> Self
 pub async fn RuntimeHostShim::call_model(Self, @kernel.InvocationScope, ArrayView[@kernel.Message], Array[@kernel.ToolDef], @json.Json, ((@types.StreamChunk) -> Unit)?) -> Result[@kernel.ModelCallResult, @kernel.ModelFailure]
 pub async fn RuntimeHostShim::cancel_effects(Self, run_id~ : @kernel.RunId, Array[@kernel.EffectId], @kernel.CancelReason) -> Array[(@kernel.EffectId, @kernel.CancelDisposition)]

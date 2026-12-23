@@ -92,10 +92,10 @@ pub extend TaskSubmitError with Debug::{to_repr}
 ///|
 /// Opaque handle for one admitted task. The callbacks are installed by core
 /// composition; extensions only receive wait/cancel operations.
-pub struct TaskHandle {
-  priv receipt_ : TaskReceipt
-  priv wait_ : async (TaskReceipt) -> TaskOutcome
-  priv cancel_ : (TaskReceipt) -> Unit
+struct TaskHandle {
+  receipt_ : TaskReceipt
+  wait_ : async (TaskReceipt) -> TaskOutcome
+  cancel_ : (TaskReceipt) -> Unit
 }
 
 ///|
@@ -116,8 +116,8 @@ pub fn TaskHandle::cancel(self : TaskHandle) -> Unit {
 ///|
 /// Concrete composed capability. It is deliberately a value rather than a
 /// public trait: task admission is Agent-owned and has no replacement port.
-pub struct Tasks {
-  priv submit_ : (TaskSpec) -> Result[TaskHandle, TaskSubmitError]
+struct Tasks {
+  submit_ : (TaskSpec) -> Result[TaskHandle, TaskSubmitError]
 }
 
 ///|

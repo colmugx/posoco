@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/session_state"
 
 // Values
@@ -6,9 +6,7 @@ package "colmugx/posoco/internal/session_state"
 // Errors
 
 // Types and methods
-pub struct SessionProgress {
-  // private fields
-}
+type SessionProgress
 pub fn SessionProgress::SessionProgress() -> Self
 pub fn SessionProgress::cursor(Self, String) -> Int32?
 pub fn SessionProgress::cursor_or_zero(Self, String) -> Int32

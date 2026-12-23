@@ -47,22 +47,22 @@ priv struct TaskRecord {
 }
 
 ///|
-pub struct TaskRuntime {
-  priv mut supervisor : @fuwaroid.Supervisor[@port.TaskOutcome]?
-  priv mut scope_active : Bool
-  priv mut closed : Bool
-  priv mut runtime_id : String?
-  priv mut next_id : Int32
-  priv mut active_operation : TaskOperation?
+struct TaskRuntime {
+  mut supervisor : @fuwaroid.Supervisor[@port.TaskOutcome]?
+  mut scope_active : Bool
+  mut closed : Bool
+  mut runtime_id : String?
+  mut next_id : Int32
+  mut active_operation : TaskOperation?
   /// Core-owned `background_outcome_ready` projection, installed at
   /// composition. Called only after a background outcome is successfully
   /// enqueued into its session inbox; carries no outcome payload.
-  priv mut ready_notifier : ((@port.TaskOutcome) -> Unit)?
-  priv foreground_settle_timeout_ms : Int32
-  priv shutdown_settle_timeout_ms : Int32
-  priv tasks : Map[String, TaskRecord]
-  priv outcomes : Map[String, Array[@port.TaskOutcome]]
-  priv inflight : Map[String, Array[String]]
+  mut ready_notifier : ((@port.TaskOutcome) -> Unit)?
+  foreground_settle_timeout_ms : Int32
+  shutdown_settle_timeout_ms : Int32
+  tasks : Map[String, TaskRecord]
+  outcomes : Map[String, Array[@port.TaskOutcome]]
+  inflight : Map[String, Array[String]]
 }
 
 ///|

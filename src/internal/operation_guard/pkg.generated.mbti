@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/operation_guard"
 
 // Values
@@ -9,9 +9,7 @@ pub suberror OperationBusy {
 }
 
 // Types and methods
-pub struct OperationGuard {
-  // private fields
-}
+type OperationGuard
 pub fn OperationGuard::OperationGuard() -> Self
 pub fn OperationGuard::abort_admit(Self, String) -> Unit
 pub fn OperationGuard::begin_execution(Self, String) -> Unit

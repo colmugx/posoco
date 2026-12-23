@@ -20,22 +20,22 @@ pub(all) enum ToolCatalogChange {
 ///|
 /// Definitions and executors are committed together; only operation admission
 /// derives a catalog and a binding projection from this authority.
-pub struct ToolContributionRegistry {
-  priv base : Array[ToolEntry]
-  priv mut captured_defs : Array[@kernel.ToolDef]
-  priv versions : Map[Int32, ToolVersion]
-  priv slots : Map[String, OwnerSlot]
-  priv mut next_version : Int32
-  priv mut pending_capture : Bool
+struct ToolContributionRegistry {
+  base : Array[ToolEntry]
+  mut captured_defs : Array[@kernel.ToolDef]
+  versions : Map[Int32, ToolVersion]
+  slots : Map[String, OwnerSlot]
+  mut next_version : Int32
+  mut pending_capture : Bool
   /// Bumped on every accepted directory change so a capture prepared during a
   /// concurrent publish cannot clear that publish on accept.
-  priv mut generation : Int32
-  priv closed : Ref[Bool]
-  priv launcher : @kernel_exec.ToolLaunchGate
-  priv on_change : (ToolCatalogChange) -> Unit
+  mut generation : Int32
+  closed : Ref[Bool]
+  launcher : @kernel_exec.ToolLaunchGate
+  on_change : (ToolCatalogChange) -> Unit
   /// Reports hard-revoked versions so the Agent can cancel their in-flight
   /// effects and refuse launches from an already-captured binding.
-  priv on_revoke : (Array[Int32], Array[String]) -> Unit
+  on_revoke : (Array[Int32], Array[String]) -> Unit
 }
 
 ///|

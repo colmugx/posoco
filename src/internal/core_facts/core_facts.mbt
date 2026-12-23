@@ -40,22 +40,22 @@ priv enum CoreFactsState {
 }
 
 ///|
-pub struct CoreFacts {
-  priv store : CoreVersionStore
-  priv state : Map[String, CoreFactsState]
+struct CoreFacts {
+  store : CoreVersionStore
+  state : Map[String, CoreFactsState]
   /// Metadata captured at admission; committed boundaries do not change it.
-  priv metadata : Map[String, Map[String, Json]]
+  metadata : Map[String, Map[String, Json]]
   /// Last committed boundary per session, for duplicate suppression and
   /// terminal metadata updates.
-  priv last_commit : Map[String, CoreCommit]
+  last_commit : Map[String, CoreCommit]
   /// Frozen safe-point source keyed by run id.
-  priv pending_source : Map[String, CoreSourceCapture]
+  pending_source : Map[String, CoreSourceCapture]
   /// Synchronous-boundary failures waiting for the Agent diagnostic path.
-  priv pending_errors : Array[String]
+  pending_errors : Array[String]
   /// Facts whose latest capture failed or whose content is known inconsistent.
   /// This is independent of the operation state: `Stopped`/`Complete` do not
   /// by themselves make a confirmed current unreadable.
-  priv unreadable : Map[String, String]
+  unreadable : Map[String, String]
 }
 
 ///|

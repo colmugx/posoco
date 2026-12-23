@@ -1,9 +1,9 @@
 ///|
 /// Core-owned revocation facts for the bindings an admitted operation captured.
-pub struct ToolRevocationFacts {
-  priv mut generation : Int32
-  priv names : Map[String, Bool]
-  priv changed : @cond_var.Cond
+struct ToolRevocationFacts {
+  mut generation : Int32
+  names : Map[String, Bool]
+  changed : @cond_var.Cond
 }
 
 ///|

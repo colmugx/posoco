@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/tool_directory"
 
 import {
@@ -26,9 +26,7 @@ pub(all) enum ToolCatalogChange {
   CleanupFailed(owner~ : String, revision~ : Int32, detail~ : String)
 }
 
-pub struct ToolContributionRegistry {
-  // private fields
-}
+type ToolContributionRegistry
 pub fn ToolContributionRegistry::ToolContributionRegistry(Array[ToolEntry], launcher? : @kernel_exec.ToolLaunchGate, on_change? : (ToolCatalogChange) -> Unit, on_revoke? : (Array[Int32], Array[String]) -> Unit) -> Self
 pub fn ToolContributionRegistry::accept_capture(Self, ToolDirectoryCapture) -> Unit
 pub fn ToolContributionRegistry::begin_retire_all(Self) -> Unit
@@ -57,9 +55,7 @@ pub struct ToolEntry {
 }
 pub fn ToolEntry::bound(@kernel.ToolDef, String, &@port.ToolProvider) -> Self
 
-pub struct ToolNameIndex {
-  // private fields
-}
+type ToolNameIndex
 pub fn ToolNameIndex::new() -> Self
 pub fn ToolNameIndex::record(Self, String, String) -> Array[String]?
 
@@ -70,9 +66,7 @@ pub(all) struct ToolRetireFailure {
   detail : String
 }
 
-pub struct ToolVersionLeases {
-  // private fields
-}
+type ToolVersionLeases
 pub fn ToolVersionLeases::ToolVersionLeases() -> Self
 pub fn ToolVersionLeases::acquire(Self, ToolContributionRegistry) -> Unit
 pub fn ToolVersionLeases::install_captured(Self, Array[Int32]) -> Unit

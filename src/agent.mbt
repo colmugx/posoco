@@ -66,8 +66,8 @@ fn AgentConfig::to_runtime_config(
 
 ///|
 /// Public deep module for agent developers.
-pub struct Agent {
-  priv runtime : @agent_runtime.AgentRuntime
+struct Agent {
+  runtime : @agent_runtime.AgentRuntime
 }
 
 ///|

@@ -3,9 +3,9 @@
 /// by EventSystem::publisher(owner~) or CompositionView::events(), while
 /// `subscribe` may listen to any namespace. The latter binds the manifest id;
 /// only Posoco core holds the core publish handle.
-pub struct Events {
-  priv publish_ : (Event, @types.EventScope?) -> Result[Unit, EventError]
-  priv subscribe_ : ((EventEnvelope) -> Unit, EventNamespace?) -> Result[
+struct Events {
+  publish_ : (Event, @types.EventScope?) -> Result[Unit, EventError]
+  subscribe_ : ((EventEnvelope) -> Unit, EventNamespace?) -> Result[
     Subscription,
     EventError,
   ]

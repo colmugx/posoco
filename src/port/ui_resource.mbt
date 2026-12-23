@@ -290,23 +290,20 @@ pub type UiActionHandler = async (UiActionInvocation) -> Result[Unit, String]
 
 ///|
 /// Owner-bound capability delivered through `CompositionView::ui_resources`.
-pub struct UiResources {
-  priv owner_ : String
-  priv publish_ : (UiResourceDraft) -> Result[
+struct UiResources {
+  owner_ : String
+  publish_ : (UiResourceDraft) -> Result[UiResourceSnapshot, UiResourceError]
+  replace_ : (UiResourceDraft, Int32) -> Result[
     UiResourceSnapshot,
     UiResourceError,
   ]
-  priv replace_ : (UiResourceDraft, Int32) -> Result[
-    UiResourceSnapshot,
-    UiResourceError,
-  ]
-  priv remove_ : (UiResourceRef) -> Result[Int32, UiResourceError]
-  priv set_action_handler_ : (UiActionHandler) -> Result[Unit, UiResourceError]
-  priv host_support_ : (UiResourceRef) -> Result[
+  remove_ : (UiResourceRef) -> Result[Int32, UiResourceError]
+  set_action_handler_ : (UiActionHandler) -> Result[Unit, UiResourceError]
+  host_support_ : (UiResourceRef) -> Result[
     Array[UiHostConnectionSupport],
     UiResourceError,
   ]
-  priv operation_ : (() -> Result[UiResources, UiResourceError])?
+  operation_ : (() -> Result[UiResources, UiResourceError])?
 }
 
 ///|

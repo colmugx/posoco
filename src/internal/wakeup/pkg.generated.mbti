@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/wakeup"
 
 import {
@@ -15,9 +15,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct WakeupRuntime {
-  // private fields
-}
+type WakeupRuntime
 pub fn WakeupRuntime::WakeupRuntime(events~ : @event_runtime.EventRuntime) -> Self
 pub fn WakeupRuntime::activate(Self) -> Unit raise @error.AgentError
 pub fn WakeupRuntime::begin_shutdown(Self) -> Unit

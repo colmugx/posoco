@@ -15,9 +15,9 @@
 ///   assert_eq(cancels.val, 1)
 /// }
 /// ```
-pub struct Subscription {
-  priv cancel_ : () -> Unit
-  priv state : Ref[@proof_events.SubscriptionState]
+struct Subscription {
+  cancel_ : () -> Unit
+  state : Ref[@proof_events.SubscriptionState]
 }
 
 ///|

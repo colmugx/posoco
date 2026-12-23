@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/events"
 
 import {
@@ -36,16 +36,12 @@ pub(all) enum EventNamespace {
   Extension(String)
 }
 
-pub struct Events {
-  // private fields
-}
+type Events
 pub fn Events::from_callbacks(publish~ : (Event, @types.EventScope?) -> Result[Unit, EventError], subscribe~ : ((EventEnvelope) -> Unit, EventNamespace?) -> Result[Subscription, EventError]) -> Self
 pub fn Events::publish(Self, Event, scope? : @types.EventScope?) -> Result[Unit, EventError]
 pub fn Events::subscribe(Self, (EventEnvelope) -> Unit, namespace_? : EventNamespace?) -> Result[Subscription, EventError]
 
-pub struct Subscription {
-  // private fields
-}
+type Subscription
 pub fn Subscription::cancel(Self) -> Unit
 pub fn Subscription::from_cancel(() -> Unit) -> Self
 

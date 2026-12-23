@@ -2,9 +2,9 @@
 /// Pending Replace body outputs that were committed to the core fact but whose
 /// full-store projection has not been confirmed yet. The map is private; only
 /// the staged snapshot and retry lifecycle cross the package boundary.
-pub struct SessionOutput {
-  priv body_recovery : Map[String, @types.Session]
-  priv pending_new_thread : Map[String, NewThreadOutput]
+struct SessionOutput {
+  body_recovery : Map[String, @types.Session]
+  pending_new_thread : Map[String, NewThreadOutput]
 }
 
 ///|

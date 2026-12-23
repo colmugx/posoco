@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/tests/support"
 
 import {
@@ -59,9 +59,7 @@ pub async fn FakeRuntime::compact(Self, @kernel.InvocationScope, ArrayView[@kern
 pub async fn FakeRuntime::execute_tool(Self, @runtime.EffectContext) -> @kernel.ToolOutcome
 pub impl @runtime.Runtime for FakeRuntime
 
-pub struct ToolPublisher {
-  // private fields
-}
+type ToolPublisher
 pub fn ToolPublisher::ToolPublisher(&@port.ToolProvider) -> Self
 pub fn ToolPublisher::capability(Self) -> @port.ToolContributions
 pub fn ToolPublisher::extension_id(Self) -> String

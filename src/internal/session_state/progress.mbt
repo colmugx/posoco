@@ -1,6 +1,6 @@
 ///|
-pub struct SessionProgress {
-  priv states : Map[String, @proof_progress.CursorState]
+struct SessionProgress {
+  states : Map[String, @proof_progress.CursorState]
 }
 
 ///|

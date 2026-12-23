@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/event_projection"
 
 import {
@@ -14,9 +14,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct EventProjection {
-  // private fields
-}
+type EventProjection
 pub fn EventProjection::EventProjection(@event_runtime.EventRuntime, @ref.Ref[@chunk_dispatch.ChunkDispatcher?], context_state_of? : @ref.Ref[((String) -> @types.ContextState?)?], acknowledge_message? : ((String) -> Unit)?) -> Self
 pub fn EventProjection::drain_pending(Self, @types.EventScope?, String) -> Unit
 pub async fn EventProjection::on_event(Self, @puppetry.EventEnvelope) -> Unit raise @puppetry.SubscriberError

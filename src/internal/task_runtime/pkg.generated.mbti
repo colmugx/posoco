@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/task_runtime"
 
 import {
@@ -26,9 +26,7 @@ pub fn write_applied_task_ids(Map[String, @json.Json], Array[String]) -> Unit
 // Errors
 
 // Types and methods
-pub struct TaskRuntime {
-  // private fields
-}
+type TaskRuntime
 pub fn TaskRuntime::TaskRuntime(foreground_settle_timeout_ms? : Int32, shutdown_settle_timeout_ms? : Int32) -> Self
 pub fn TaskRuntime::activate(Self, @async.TaskGroup) -> Unit raise @error.AgentError
 pub fn TaskRuntime::begin_operation(Self, String, @kernel.RunId, @kernel.TurnId) -> Unit raise @error.AgentError

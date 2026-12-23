@@ -13,17 +13,17 @@
 /// in the declaring extension's namespace. Fields are private
 /// with getters so new capabilities can be added without breaking
 /// extensions that destructure or construct views in tests.
-pub struct CompositionView {
-  priv model_ : &ModelPort?
-  priv decision_ : &DecisionPort?
-  priv log_ : &LogPort?
-  priv ui_ : &UiPort?
-  priv ui_resources_ : UiResources?
-  priv ui_interactions_ : UiInteractions?
-  priv tasks_ : Tasks?
-  priv wakeup_ : WakeupPort?
-  priv tool_contributions_ : ToolContributions?
-  priv events_ : @events.Events?
+struct CompositionView {
+  model_ : &ModelPort?
+  decision_ : &DecisionPort?
+  log_ : &LogPort?
+  ui_ : &UiPort?
+  ui_resources_ : UiResources?
+  ui_interactions_ : UiInteractions?
+  tasks_ : Tasks?
+  wakeup_ : WakeupPort?
+  tool_contributions_ : ToolContributions?
+  events_ : @events.Events?
 }
 
 ///|

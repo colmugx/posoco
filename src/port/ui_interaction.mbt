@@ -300,22 +300,22 @@ pub extend UiInteractionAnswerReceipt with Debug::{to_repr}
 ///|
 /// Owner-bound interaction capability delivered through
 /// `CompositionView::ui_interactions`.
-pub struct UiInteractions {
-  priv owner_ : String
-  priv open_ : (UiInteractionRequest) -> Result[
+struct UiInteractions {
+  owner_ : String
+  open_ : (UiInteractionRequest) -> Result[
     UiInteractionSnapshot,
     UiInteractionError,
   ]
-  priv find_ : (String) -> Result[UiInteractionSnapshot, UiInteractionError]
-  priv ask_ : (async (UiInteractionRequest) -> Result[
+  find_ : (String) -> Result[UiInteractionSnapshot, UiInteractionError]
+  ask_ : (async (UiInteractionRequest) -> Result[
     UiInteractionAnswer,
     UiInteractionError,
   ] noraise)?
-  priv wait_ : async (UiInteractionRef) -> Result[
+  wait_ : async (UiInteractionRef) -> Result[
     UiInteractionAnswer,
     UiInteractionError,
   ] noraise
-  priv withdraw_ : (UiInteractionRef) -> Result[
+  withdraw_ : (UiInteractionRef) -> Result[
     UiInteractionOutcome,
     UiInteractionError,
   ]

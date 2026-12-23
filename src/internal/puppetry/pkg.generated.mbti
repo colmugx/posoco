@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/puppetry"
 
 import {
@@ -241,9 +241,7 @@ pub(all) struct MessageAddress {
   turn_id : @kernel.TurnId
 }
 
-pub struct MessageInbox {
-  // private fields
-}
+type MessageInbox
 pub fn MessageInbox::acknowledge_step_delivery(Self, String) -> Unit
 pub fn MessageInbox::begin_operation(Self, String, String) -> Unit
 pub fn MessageInbox::bind_turn(Self, @kernel.RunId, @kernel.TurnId) -> Unit
@@ -450,9 +448,7 @@ pub(all) struct StepContext {
   confirm : (@types.EventScope, String) -> Unit
 }
 
-pub struct ToolRevocationFacts {
-  // private fields
-}
+type ToolRevocationFacts
 pub fn ToolRevocationFacts::ToolRevocationFacts() -> Self
 pub fn ToolRevocationFacts::add(Self, Array[String]) -> Unit
 pub fn ToolRevocationFacts::reset(Self) -> Unit

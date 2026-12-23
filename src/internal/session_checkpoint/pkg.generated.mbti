@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/session_checkpoint"
 
 import {
@@ -12,9 +12,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct SessionCheckpointSubscriber {
-  // private fields
-}
+type SessionCheckpointSubscriber
 pub fn SessionCheckpointSubscriber::SessionCheckpointSubscriber(Array[&@port.SessionPort], @session_state.SessionProgress) -> Self
 pub async fn SessionCheckpointSubscriber::on_event(Self, @puppetry.EventEnvelope) -> Unit raise @puppetry.SubscriberError
 pub fn SessionCheckpointSubscriber::provenance(Self) -> String

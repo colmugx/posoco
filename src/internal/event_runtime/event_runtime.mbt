@@ -16,12 +16,12 @@ priv struct QueuedEvent {
 ///|
 /// Agent-owned synchronous notification runtime. One instance per Agent; core
 /// notifications and community events share this queue, registration order
-pub struct EventRuntime {
-  priv listeners : Array[Listener]
-  priv queue : Array[QueuedEvent]
-  priv next_id : Ref[Int32]
-  priv delivering : Ref[Bool]
-  priv closed : Ref[Bool]
+struct EventRuntime {
+  listeners : Array[Listener]
+  queue : Array[QueuedEvent]
+  next_id : Ref[Int32]
+  delivering : Ref[Bool]
+  closed : Ref[Bool]
 }
 
 ///|

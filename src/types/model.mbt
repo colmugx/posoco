@@ -103,16 +103,16 @@ pub struct ToolCallSnapshot {
 /// `to_completion() -> @kernel.Completion` is the terminal read: `chat`
 /// returns a `ModelCallResult` whose `completion` field holds it.
 #derive(Debug)
-pub struct StreamAccumulator {
-  priv text_buf : StringBuilder
-  priv reasoning_buf : StringBuilder
-  priv tool_calls : Array[ToolCallBuilder]
-  priv mut finish_reason : String
-  priv mut usage_input : Int32?
-  priv mut usage_cached : Int32?
-  priv mut usage_uncached : Int32?
-  priv mut usage_output : Int32?
-  priv mut usage_total : Int32?
+struct StreamAccumulator {
+  text_buf : StringBuilder
+  reasoning_buf : StringBuilder
+  tool_calls : Array[ToolCallBuilder]
+  mut finish_reason : String
+  mut usage_input : Int32?
+  mut usage_cached : Int32?
+  mut usage_uncached : Int32?
+  mut usage_output : Int32?
+  mut usage_total : Int32?
 }
 
 ///|

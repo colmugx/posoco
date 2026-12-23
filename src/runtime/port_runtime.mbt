@@ -78,11 +78,11 @@ priv struct ToolCancellationRegistration {
 }
 
 ///|
-pub struct PortRuntime {
-  priv model : &@port.ModelPort
+struct PortRuntime {
+  model : &@port.ModelPort
   /// Retain unsettled executions by run and effect. Legacy cancellation
   /// requests contain only effect ids, so ambiguous requests must fail closed.
-  priv cancels : Map[(String, Int32), ToolCancellationRegistration]
+  cancels : Map[(String, Int32), ToolCancellationRegistration]
 }
 
 ///|

@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/event_runtime"
 
 import {
@@ -12,9 +12,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct EventRuntime {
-  // private fields
-}
+type EventRuntime
 pub fn EventRuntime::EventRuntime() -> Self
 pub fn EventRuntime::capability(Self, String) -> @events.Events
 pub fn EventRuntime::close(Self) -> Unit

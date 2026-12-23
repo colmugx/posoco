@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/agent_runtime"
 
 import {
@@ -18,9 +18,7 @@ import {
 // Errors
 
 // Types and methods
-pub struct AgentRuntime {
-  // private fields
-}
+type AgentRuntime
 pub fn AgentRuntime::commands(Self) -> Array[&@port.CommandPort]
 pub async fn AgentRuntime::compact_session(Self, String) -> @types.CompactOutcome raise @error.AgentError
 pub fn AgentRuntime::compose(exts~ : Array[&@port.Extension], config~ : RuntimeConfig, events~ : @event_runtime.EventRuntime, ui_projection? : Bool, host_override? : &@runtime.Runtime?) -> Self raise @error.CompositionError
@@ -38,9 +36,7 @@ pub async fn AgentRuntime::shutdown(Self) -> Unit
 pub fn AgentRuntime::subscribe_events(Self, (@events.EventEnvelope) -> Unit, namespace_? : @events.EventNamespace?) -> Result[@events.Subscription, @events.EventError]
 pub fn AgentRuntime::ui_host(Self) -> @port.UiHost
 
-pub struct ControlCore {
-  // private fields
-}
+type ControlCore
 pub fn ControlCore::abort_active(Self, String?) -> @runtime.EnqueueOutcome
 pub fn ControlCore::active_run_id(Self) -> @kernel.RunId?
 pub fn ControlCore::active_turn_id(Self) -> @kernel.TurnId?
