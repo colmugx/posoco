@@ -12,7 +12,7 @@ pub fn build_tool_result_message(
     SuccessWithAttachments(content~, ..) => content
     ToolReportedError(content~, ..) => content
     RuntimeFailure(message~, ..) => message
-    NotExecuted(reason~, ..) => reason.to_string()
+    NotExecuted(reason~, ..) => reason.explain(tool_name=call.name.to_string())
   }
   ToolMessage(
     call_id=call.call_id,

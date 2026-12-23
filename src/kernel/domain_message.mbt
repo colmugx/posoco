@@ -78,7 +78,7 @@ pub fn ToolName::to_string(self : ToolName) -> String {
 /// Tool arguments as parsed JSON. Any `ToolCall` reaching the scheduler has
 /// well-formed, schema-valid arguments; malformed streamed JSON on a normal
 /// finish is tracked on `Completion.malformed_tool_call_ids` and pre-rejected
-/// by the reducer as `NotExecuted(SchemaMismatch)` before execution.
+/// by the reducer as `NotExecuted(MalformedArguments)` before execution.
 #derive(Eq, Debug)
 pub(all) struct ToolCall {
   call_id : CallId
@@ -176,9 +176,10 @@ pub impl Show for FinishReason with fn to_string(self : FinishReason) -> String 
 ///   No provider was entered for this call; the model replans from the
 ///   appended message instead of a tool result.
 ///
-/// Malformed streamed JSON arguments on a normal finish are pre-rejected as
-/// `SchemaMismatch` (with required-field hints); length-truncated streams still
-/// fail with `ModelParseFailure`.
+/// - `MalformedArguments`: streamed tool-call arguments on a normal finish were
+///   not valid JSON; the raw payload is omitted and top-level `required` fields
+///   are included so the model can retry with valid JSON. Length-truncated
+///   streams still fail with `ModelParseFailure`.
 #derive(Eq, Debug)
 pub(all) enum NotExecutedReason {
   UnknownTool
@@ -188,7 +189,13 @@ pub(all) enum NotExecutedReason {
   PolicyConflict
   Revoked
   SupersededByMessage
-  SchemaMismatch(json_path~ : String, expected~ : String, actual~ : String)
+  SchemaMismatch(
+    json_path~ : String,
+    expected~ : String,
+    actual~ : String,
+    required~ : Array[String],
+  )
+  MalformedArguments(detail~ : String, required~ : Array[String])
   RejectedByHook(reason~ : String)
 }
 
@@ -205,9 +212,68 @@ pub impl Show for NotExecutedReason with fn to_string(self : NotExecutedReason) 
     PolicyConflict => "PolicyConflict"
     Revoked => "Revoked"
     SupersededByMessage => "SupersededByMessage"
-    SchemaMismatch(json_path~, expected~, actual~) =>
-      "SchemaMismatch(path=\{json_path}, expected=\{expected}, actual=\{actual})"
+    SchemaMismatch(json_path~, expected~, actual~, required~) =>
+      if required.is_empty() {
+        "SchemaMismatch(path=\{json_path}, expected=\{expected}, actual=\{actual})"
+      } else {
+        let req = required.join(", ")
+        "SchemaMismatch(path=\{json_path}, expected=\{expected}, actual=\{actual}, required=[\{req}])"
+      }
+    MalformedArguments(detail~, required~) =>
+      if required.is_empty() {
+        "MalformedArguments(\{detail})"
+      } else {
+        let req = required.join(", ")
+        "MalformedArguments(\{detail}, required=[\{req}])"
+      }
     RejectedByHook(reason~) => "RejectedByHook(\{reason})"
+  }
+}
+
+///|
+/// Model-facing, actionable explanation of why a tool call was not executed.
+/// Never includes raw argument payloads or untrusted identifiers.
+pub fn NotExecutedReason::explain(
+  self : NotExecutedReason,
+  tool_name? : String,
+) -> String {
+  let target = match tool_name {
+    Some(name) if name != "" => "Tool '\{name}'"
+    _ => "Tool call"
+  }
+  match self {
+    UnknownTool =>
+      "\{target} was not executed: unknown tool name. Check the available tools and retry with a valid tool name."
+    NotOffered =>
+      "\{target} was not executed: tool is not currently offered for direct invocation."
+    OwnerNotAllowed =>
+      "\{target} was not executed: caller is not permitted to invoke this tool's owner."
+    InvocationLimit =>
+      "\{target} was not executed: nested tool invocation limit or depth exceeded."
+    PolicyConflict =>
+      "\{target} was not executed: child tool requires stronger isolation than its parent scope allows."
+    Revoked =>
+      "\{target} was not executed: tool capability was revoked before execution."
+    SupersededByMessage =>
+      "\{target} was not executed: superseded by a newer user message."
+    SchemaMismatch(json_path~, expected~, actual~, required~) => {
+      let req_hint = if required.is_empty() {
+        ""
+      } else {
+        " Required fields: [" + required.join(", ") + "]."
+      }
+      "\{target} was not executed: invalid arguments at \{json_path} (\{actual}; expected \{expected}).\{req_hint} Fix the arguments and retry."
+    }
+    MalformedArguments(detail~, required~) => {
+      let req_hint = if required.is_empty() {
+        ""
+      } else {
+        " Required fields: [" + required.join(", ") + "]."
+      }
+      "\{target} was not executed: malformed JSON arguments (\{detail}).\{req_hint} Provide a valid JSON object matching the tool schema and retry."
+    }
+    RejectedByHook(reason~) =>
+      "\{target} was not executed: rejected by policy hook (\{reason})."
   }
 }
 
