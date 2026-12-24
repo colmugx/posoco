@@ -356,10 +356,10 @@ pub fn AgentRuntime::compose(
     hooks: composed_hooks,
     tool_call_owners: agg.tool_call_owners,
     max_tool_depth: config.max_tool_depth,
-    max_iterations: match config.max_tool_rounds {
-      Some(rounds) => Some(2 * rounds + 1)
-      None => None
-    },
+    // Semantic budgets (max_tool_rounds / max_tool_calls / max_model_steps /
+    // max_total_tokens) govern turn length; the pump's stall guard catches
+    // non-progressing livelocks without misclassifying long valid turns.
+    max_iterations: None,
     commands: command_ports,
     mailbox: mailbox_ref,
   }
