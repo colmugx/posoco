@@ -393,6 +393,13 @@ pub impl @posoco.SessionPort for InMemoryStore with fn save(
 加载、向所有 store 写入**（write-all / read-first）——这不是事务，需要原子复制的
 产品请自己实现一个事务型适配器。
 
+**写入权威契约**：同一 `Agent` 进程内，`SessionPort.load` 只在该会话首次出现时
+（核心内存尚无该 session）执行一次 seed；之后内核内存快照是唯一权威，底层 store
+只是同步投影。宿主不得绕过 `Agent` 直接截断、回滚或覆盖已活跃会话的底层存储，
+否则会造成内存上下文与磁盘分叉。需要丢弃尾部消息或回滚历史时，请调用
+`Agent::rewind_session(session_id, to_message_index)`，由它原子更新核心状态并
+同步投影到底层 store。
+
 ## 5. Observer：只读旁观者
 
 `Observer::on_event(scope, event)` 只读、同步、带默认空实现，每个事件都与
@@ -594,7 +601,7 @@ provider 的 `inbound`（传 session id 与用户首条请求原文；至多每 
 从不弄断 turn。core 的每 provider 预算由
 `AgentConfig.memory_inbound_timeout_ms` 控制（`None` = 不设核心预算，
 provider 自限）。旧的 `MemoryBriefingHook` 已删除——注入是 Agent 内部
-的 pre-pump 步骤，core 里不再有任何记忆相关的 hook，也没有任何标记串
+ 的 pre-pump 步骤，core 里不再有任何记忆相关的 hook，也没有任何标记串
 匹配。
 
 **内置工具**：只要有扩展贡献了 `MemoryPort`，core 自动注册两个内置
