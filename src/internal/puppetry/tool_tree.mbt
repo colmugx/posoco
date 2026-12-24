@@ -37,6 +37,10 @@ priv struct ToolTree {
   running : Map[Int32, Effect]
   executing : Map[Int32, EffectId]
   cancellations : Map[Int32, CancelDisposition]
+  /// Parent completions whose executor returned while children were still
+  /// pending in RunState. Committed once all children settle so the reducer's
+  /// parent-after-children invariant always holds.
+  deferred_completions : Map[Int32, (Effect, RunInput)]
   mut cleanup_error : String?
 }
 
@@ -190,6 +194,7 @@ async fn Puppet::execute_tool_tree(
     running: Map::from_array([]),
     executing: Map::from_array([]),
     cancellations: Map::from_array([]),
+    deferred_completions: Map::from_array([]),
     cleanup_error: None,
   }
   defer tree.close()
@@ -227,7 +232,9 @@ async fn Puppet::execute_tool_tree(
           }
           None => ()
         }
-        while roots.length() < wave.length() || !tree.child_replies.is_empty() {
+        while roots.length() < wave.length() ||
+              !tree.child_replies.is_empty() ||
+              !tree.deferred_completions.is_empty() {
           match tree.queue.get() {
             Abort => {
               returning.val = true
@@ -430,30 +437,45 @@ async fn Puppet::execute_tool_tree(
                 )
                 reply.finish(Completed(outcome))
               } else {
-                if !parent_live.unwrap().val {
-                  raise EffectExecutionFailed(
-                    phase="child admission",
-                    cause="parent returned before joining its child",
-                  )
+                let parent_revoked_now = match context.revocations {
+                  Some(facts) => tree.is_revoked(parent_id, facts)
+                  None => false
                 }
-                self.commit_boundary(
-                  state,
-                  ToolCommitted,
-                  [
-                    ToolCallApproved(
-                      model_step_id=payload.model_step_id,
-                      call~,
-                      consent_scope~,
-                    ),
-                  ],
-                  dispatcher,
-                  context.run_id,
-                  turn_id,
-                  context.session_id,
-                  "sp_child_approved_" + effect_id.to_int().to_string(),
-                )
-                tree.child_replies[effect_id.to_int()] = reply
-                tree.waiting[effect_id.to_int()] = final_effect
+                if !parent_live.unwrap().val || parent_revoked_now {
+                  state = self.settle_abandoned_child(
+                    tree,
+                    state,
+                    final_effect,
+                    revoked=parent_revoked_now,
+                    explicit_reply=Some(reply),
+                    dispatcher,
+                    turn_id,
+                    context,
+                    hook_scope,
+                  )
+                  state = self.finalize_deferred_parents(
+                    tree, state, roots, dispatcher, turn_id, context, hook_scope,
+                  )
+                } else {
+                  self.commit_boundary(
+                    state,
+                    ToolCommitted,
+                    [
+                      ToolCallApproved(
+                        model_step_id=payload.model_step_id,
+                        call~,
+                        consent_scope~,
+                      ),
+                    ],
+                    dispatcher,
+                    context.run_id,
+                    turn_id,
+                    context.session_id,
+                    "sp_child_approved_" + effect_id.to_int().to_string(),
+                  )
+                  tree.child_replies[effect_id.to_int()] = reply
+                  tree.waiting[effect_id.to_int()] = final_effect
+                }
               }
             }
             Finished(effect, attempted) => {
@@ -467,81 +489,32 @@ async fn Puppet::execute_tool_tree(
               tree.executing.remove(effect_id.to_int())
               // A later journal failure cannot undo the executor's return.
               tree.cancellations[effect_id.to_int()] = AlreadySettled
-              if state
-                .pending_effects()
-                .any(e => {
-                  e is ExecuteTool(payload=p, ..) &&
-                  p.parent is Some((parent_id, _, _)) &&
-                  parent_id == effect_id
-                }) {
+              state = self.settle_waiting_children(
+                tree, state, effect_id, dispatcher, turn_id, context, hook_scope,
+              )
+              if has_pending_child(state, effect_id) {
                 raise EffectExecutionFailed(
                   phase="tool completion",
                   cause="parent returned before joining its child",
                 )
-              }
-              tree.running.remove(effect_id.to_int())
-              if payload.parent is None {
-                roots[effect_id.to_int()] = input
               } else {
-                let output = reduce(state, context.catalog, input) catch {
-                  error =>
-                    raise ReducerInvariantViolation(
-                      category=IllegalPhase(
-                        phase="child completion",
-                        detail=error.to_string(),
-                      ),
-                    )
-                }
-                state = output.next_state()
-                self.commit_boundary(
-                  state,
-                  ToolCommitted,
-                  output.events(),
-                  dispatcher,
-                  context.run_id,
-                  turn_id,
-                  context.session_id,
-                  "sp_child_done_" + effect_id.to_int().to_string(),
-                )
-                self.fire_post_event_hooks(input, hook_scope)
-                if state.phase() == Terminal {
-                  raise EffectExecutionFailed(
-                    phase="child completion",
-                    cause="child completion violated run invariants",
+                tree.running.remove(effect_id.to_int())
+                if payload.parent is None {
+                  roots[effect_id.to_int()] = input
+                } else {
+                  state = self.commit_child_completion(
+                    tree, state, effect_id, input, dispatcher, turn_id, context,
+                    hook_scope,
+                  )
+                  state = self.finalize_deferred_parents(
+                    tree, state, roots, dispatcher, turn_id, context, hook_scope,
                   )
                 }
-                // Return precisely the outcome committed by the reducer, including
-                // its runtime failure classification, rather than reconstructing it.
-                let mut completed : @kernel.ToolOutcome? = None
-                for event in output.events() {
-                  if event is ToolCompleted(outcome~, ..) {
-                    completed = Some(outcome)
-                  }
-                }
-                guard completed is Some(outcome) else {
-                  raise EffectExecutionFailed(
-                    phase="child completion",
-                    cause="reducer did not settle the child",
-                  )
-                }
-                let reply = tree.child_replies[effect_id.to_int()]
-                tree.child_replies.remove(effect_id.to_int())
-                reply.finish(
-                  if outcome is NotExecuted(reason=Revoked, ..) {
-                    Interrupted(
-                      reason="tool version revoked before provider start",
-                      cancellation=AlreadySettled,
-                      side_effects_possible=false,
-                    )
-                  } else {
-                    Completed(outcome)
-                  },
-                )
               }
             }
           }
-          self.start_ready_children(
-            tree, group, state, context, dispatcher, turn_id,
+          state = self.start_ready_children(
+            tree, group, state, roots, context, dispatcher, turn_id, hook_scope,
           )
         }
         for effect in wave {
@@ -644,4 +617,219 @@ async fn Puppet::complete_child(
   )
   self.fire_post_event_hooks(input, hook_scope)
   output.next_state()
+}
+
+///|
+fn has_pending_child(state : RunState, parent_id : EffectId) -> Bool {
+  state
+  .pending_effects()
+  .any(e => {
+    e is ExecuteTool(payload=p, ..) &&
+    p.parent is Some((pid, _, _)) &&
+    pid == parent_id
+  })
+}
+
+///|
+async fn Puppet::commit_child_completion(
+  self : Puppet,
+  tree : ToolTree,
+  state : RunState,
+  effect_id : EffectId,
+  input : RunInput,
+  dispatcher : EventDispatcher,
+  turn_id : TurnId,
+  context : ExecutionContext,
+  hook_scope : @types.EventScope,
+) -> RunState raise PuppetError {
+  let output = reduce(state, context.catalog, input) catch {
+    error =>
+      raise ReducerInvariantViolation(
+        category=IllegalPhase(
+          phase="child completion",
+          detail=error.to_string(),
+        ),
+      )
+  }
+  let next_state = output.next_state()
+  self.commit_boundary(
+    next_state,
+    ToolCommitted,
+    output.events(),
+    dispatcher,
+    context.run_id,
+    turn_id,
+    context.session_id,
+    "sp_child_done_" + effect_id.to_int().to_string(),
+  )
+  self.fire_post_event_hooks(input, hook_scope)
+  if next_state.phase() == Terminal {
+    raise EffectExecutionFailed(
+      phase="child completion",
+      cause="child completion violated run invariants",
+    )
+  }
+  // Return precisely the outcome committed by the reducer, including
+  // its runtime failure classification, rather than reconstructing it.
+  let mut completed : @kernel.ToolOutcome? = None
+  for event in output.events() {
+    if event is ToolCompleted(outcome~, ..) {
+      completed = Some(outcome)
+    }
+  }
+  guard completed is Some(outcome) else {
+    raise EffectExecutionFailed(
+      phase="child completion",
+      cause="reducer did not settle the child",
+    )
+  }
+  let reply = tree.child_replies[effect_id.to_int()]
+  tree.child_replies.remove(effect_id.to_int())
+  reply.finish(
+    if outcome is NotExecuted(reason=Revoked, ..) {
+      Interrupted(
+        reason="tool version revoked before provider start",
+        cancellation=AlreadySettled,
+        side_effects_possible=false,
+      )
+    } else {
+      Completed(outcome)
+    },
+  )
+  next_state
+}
+
+///|
+async fn Puppet::settle_abandoned_child(
+  self : Puppet,
+  tree : ToolTree,
+  state : RunState,
+  effect : Effect,
+  revoked~ : Bool,
+  explicit_reply~ : ChildReply?,
+  dispatcher : EventDispatcher,
+  turn_id : TurnId,
+  context : ExecutionContext,
+  hook_scope : @types.EventScope,
+) -> RunState raise PuppetError {
+  guard effect is ExecuteTool(effect_id~, payload~) else {
+    abort("abandoned non-tool child")
+  }
+  let id = effect_id.to_int()
+  let call = payload.tool_call()
+  let outcome : @kernel.ToolOutcome = if revoked {
+    NotExecuted(reason=Revoked, original_call_id=call.call_id)
+  } else {
+    RuntimeFailure(
+      error_category="Cancelled",
+      message="parent tool settled before child started",
+    )
+  }
+  let next_state = self.complete_child(
+    state, effect_id, call, outcome, dispatcher, turn_id, context, hook_scope,
+  )
+  tree.waiting.remove(id)
+  let reply = match explicit_reply {
+    Some(r) => {
+      tree.child_replies.remove(id)
+      Some(r)
+    }
+    None => {
+      let existing = tree.child_replies.get(id)
+      tree.child_replies.remove(id)
+      existing
+    }
+  }
+  if reply is Some(r) {
+    r.finish(
+      Interrupted(
+        reason=if revoked {
+          "parent tool revoked before child start"
+        } else {
+          "parent tool has settled"
+        },
+        cancellation=AlreadySettled,
+        side_effects_possible=false,
+      ),
+    )
+  }
+  next_state
+}
+
+///|
+async fn Puppet::settle_waiting_children(
+  self : Puppet,
+  tree : ToolTree,
+  state : RunState,
+  parent_id : EffectId,
+  dispatcher : EventDispatcher,
+  turn_id : TurnId,
+  context : ExecutionContext,
+  hook_scope : @types.EventScope,
+) -> RunState raise PuppetError {
+  let to_settle : Array[Effect] = []
+  for _, effect in tree.waiting {
+    if effect is ExecuteTool(payload~, ..) &&
+      payload.parent is Some((pid, _, _)) &&
+      pid == parent_id {
+      to_settle.push(effect)
+    }
+  }
+  let mut next_state = state
+  let revoked = match context.revocations {
+    Some(facts) => tree.is_revoked(parent_id, facts)
+    None => false
+  }
+  for effect in to_settle {
+    next_state = self.settle_abandoned_child(
+      tree,
+      next_state,
+      effect,
+      revoked~,
+      explicit_reply=None,
+      dispatcher,
+      turn_id,
+      context,
+      hook_scope,
+    )
+  }
+  next_state
+}
+
+///|
+async fn Puppet::finalize_deferred_parents(
+  self : Puppet,
+  tree : ToolTree,
+  state : RunState,
+  roots : Map[Int32, RunInput],
+  dispatcher : EventDispatcher,
+  turn_id : TurnId,
+  context : ExecutionContext,
+  hook_scope : @types.EventScope,
+) -> RunState raise PuppetError {
+  let mut next_state = state
+  while true {
+    let mut ready_entry : (Int32, Effect, RunInput)? = None
+    for id, entry in tree.deferred_completions {
+      let (effect, input) = entry
+      if !has_pending_child(next_state, effect.effect_id()) {
+        ready_entry = Some((id, effect, input))
+        break
+      }
+    }
+    guard ready_entry is Some((id, effect, input)) else { break }
+    tree.deferred_completions.remove(id)
+    tree.running.remove(id)
+    guard effect is ExecuteTool(effect_id~, payload~) else {
+      abort("deferred non-tool completion")
+    }
+    if payload.parent is None {
+      roots[id] = input
+    } else {
+      next_state = self.commit_child_completion(
+        tree, next_state, effect_id, input, dispatcher, turn_id, context, hook_scope,
+      )
+    }
+  }
+  next_state
 }
