@@ -143,8 +143,8 @@ pub(all) suberror PuppetError {
     committed_revision~ : Int32,
   )
   // ── Pump / orchestration (T06) ──
-  /// Driver exceeded its iteration safety bound.
-  PumpLoopExceeded(iterations~ : Int32)
+  /// Driver exceeded its iteration or consecutive-stall safety bound.
+  PumpLoopExceeded(iterations~ : Int32, detail~ : String)
   /// Effect completion arrived for an unknown or already-terminal effect.
   DuplicateOrLateCompletion(effect_id~ : EffectId, detail~ : String)
   /// A host/executor task raised instead of returning its typed canonical
@@ -221,7 +221,8 @@ pub impl Show for PuppetError with fn to_string(self : PuppetError) -> String {
       "LifecycleDuplicate(node=\{safe_label(node_id)})"
     SubscriberFailed(subscriber_id~, cause~, committed_revision~) =>
       "SubscriberFailed(\{safe_label(subscriber_id)}, rev=\{committed_revision}, \{safe_label(cause)})"
-    PumpLoopExceeded(iterations~) => "PumpLoopExceeded(\{iterations})"
+    PumpLoopExceeded(iterations~, detail~) =>
+      "PumpLoopExceeded(\{iterations}, \{safe_label(detail)})"
     DuplicateOrLateCompletion(effect_id~, detail~) =>
       "DuplicateOrLateCompletion(effect=\{effect_id.to_int()}, \{safe_label(detail)})"
     EffectExecutionFailed(phase~, cause~) =>
