@@ -1,4 +1,4 @@
-// Generated file, DON'T EDIT IT
+// Generated using `moon info`, DON'T EDIT IT
 package "colmugx/posoco/internal/puppetry"
 
 import {
@@ -41,7 +41,7 @@ pub(all) suberror PuppetError {
   LifecycleShutdownFailed(node_id~ : String, cause~ : String, other_failures~ : Array[(String, String)])
   LifecycleDuplicate(node_id~ : String)
   SubscriberFailed(subscriber_id~ : String, cause~ : String, committed_revision~ : Int32)
-  PumpLoopExceeded(iterations~ : Int32)
+  PumpLoopExceeded(iterations~ : Int32, detail~ : String)
   DuplicateOrLateCompletion(effect_id~ : @kernel.EffectId, detail~ : String)
   EffectExecutionFailed(phase~ : String, cause~ : String)
   ExecutionCleanupFailed(primary~ : PuppetError, detail~ : String)
@@ -271,14 +271,6 @@ pub(all) struct OperationLease {
   acquired_phase : PuppetPhase
   run_id : @kernel.RunId
   turn_id : @kernel.TurnId
-}
-
-pub struct PhaseGate {
-  phase : PuppetPhase
-  lease : OperationLease?
-  active_run_id : @kernel.RunId?
-  active_turn_id : @kernel.TurnId?
-  active_suspension_id : String?
 }
 
 #derive(Eq, @debug.Debug)

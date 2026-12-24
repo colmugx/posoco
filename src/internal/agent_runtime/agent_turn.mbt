@@ -265,9 +265,11 @@ async fn AgentRuntime::run_puppet_turn_body(
 
   match prompt_result {
     Rejected(error=HookRejected(reason~)) => raise PipelineAborted(reason)
-    Rejected(error=PumpLoopExceeded(..)) =>
+    Rejected(error=PumpLoopExceeded(iterations~, detail~)) =>
       raise Runtime(
-        InvocationFailed("pump loop exceeded (internal livelock guard)"),
+        InvocationFailed(
+          "pump loop exceeded (internal livelock guard; iterations=\{iterations}, \{@diagnostic.safe_error_label(detail)})",
+        ),
       )
     Rejected(error=ReducerInvariantViolation(..)) =>
       raise Runtime(InvocationFailed("puppet invariant violation"))
