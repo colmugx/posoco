@@ -20,11 +20,9 @@ pub(all) struct PuppetConfig {
   hooks : Array[&PipelineHook]
   tool_call_owners : Map[String, Array[String]]
   max_tool_depth : Int32?
-  /// Livelock backstop only: max pump iterations before the pump declares
-  /// PumpLoopExceeded. `None` disables the backstop. The kernel budget is
-  /// the sole semantic limit; when a budget is configured this is derived
-  /// generously from it (2 iterations per round + terminal iteration) so the
-  /// budget always fires first.
+  /// Optional explicit total-iteration hard cap before the pump declares
+  /// PumpLoopExceeded. `None` leaves turn length to the kernel budget while
+  /// the pump's built-in stall guard still catches non-progressing loops.
   max_iterations : Int32?
   /// Slash command processors. The pump does NOT invoke these — they are
   /// registered so product code can reach them. They share the Puppet's
