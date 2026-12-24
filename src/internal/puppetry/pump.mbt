@@ -141,15 +141,12 @@ async fn Puppet::drive_run(
   }
   state = initial_state
   let mut iter = 0
+  let mut stall_count = 0
+  let mut last_fingerprint : String? = None
   let max_iter = self.config.max_iterations
   let wakeup_continuations = Ref(0)
   while state.phase() != Terminal && state.phase() != Suspended {
     iter = iter + 1
-    match max_iter {
-      Some(m) if iter - wakeup_continuations.val > m =>
-        return self.finalize_rejected(error=PumpLoopExceeded(iterations=iter))
-      _ => ()
-    }
     if self.mailbox.abort_requested() {
       match
         self.pump_abort(
@@ -161,6 +158,16 @@ async fn Puppet::drive_run(
           continue
         }
       }
+    }
+    match max_iter {
+      Some(m) if iter > m =>
+        return self.finalize_rejected(
+          error=PumpLoopExceeded(
+            iterations=iter,
+            detail="max_iterations=\{m}; " + pump_progress_fingerprint(state),
+          ),
+        )
+      _ => ()
     }
     match self.mailbox.consume_one_fork() {
       Some(fork_cmd) =>
@@ -211,6 +218,23 @@ async fn Puppet::drive_run(
         }
       _ => break
     }
+    if state.phase() != Terminal && state.phase() != Suspended {
+      let fp = pump_progress_fingerprint(state)
+      if last_fingerprint is Some(prev) && prev == fp {
+        stall_count = stall_count + 1
+      } else {
+        stall_count = 0
+        last_fingerprint = Some(fp)
+      }
+      if stall_count >= max_stall_iterations {
+        return self.finalize_rejected(
+          error=PumpLoopExceeded(
+            iterations=iter,
+            detail="stall=\{stall_count}; " + fp,
+          ),
+        )
+      }
+    }
   }
   match state.phase() {
     Terminal => {
@@ -251,8 +275,26 @@ async fn Puppet::drive_run(
     }
     _ =>
       // Pump exited without reaching terminal or suspended.
-      return self.finalize_rejected(error=PumpLoopExceeded(iterations=iter))
+      return self.finalize_rejected(
+        error=PumpLoopExceeded(
+          iterations=iter,
+          detail="exited non-terminal; " + pump_progress_fingerprint(state),
+        ),
+      )
   }
+}
+
+///|
+let max_stall_iterations : Int32 = 8
+
+///|
+fn pump_progress_fingerprint(state : RunState) -> String {
+  let pending = state
+    .pending_effects()
+    .map(e => e.effect_id().to_int().to_string())
+    .join(",")
+  let consumed = state.budget_consumed()
+  "phase=\{state.phase().to_string()}|step=\{state.current_model_step_id().to_int()}|msgs=\{state.transcript().messages_snapshot().length()}|pending=[\{pending}]|next_eff=\{state.next_effect_id().to_int()}|msteps=\{consumed.model_steps}|trounds=\{consumed.tool_rounds}|tcalls=\{consumed.tool_calls}|outcome=\{state.outcome() is Some(_)}|susp=\{state.suspension_requirement() is Some(_)}"
 }
 
 ///|
@@ -514,7 +556,14 @@ async fn Puppet::pump_awaiting_model(
   }
   let input = match executed {
     Err(error) => return StopWith(self.finalize_rejected(error~))
-    Ok(None) => return ContinueWith(state)
+    Ok(None) =>
+      if self.mailbox.abort_requested() {
+        return self.pump_abort(
+          state, exec_ctx, dispatcher, run_id, turn_id, session_id,
+        )
+      } else {
+        return ContinueWith(state)
+      }
     Ok(Some(value)) => value
   }
   let folded : Result[FoldOutcome, PuppetError] = Ok(
