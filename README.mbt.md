@@ -12,7 +12,7 @@ the core never dictates shape.
 ## Installation
 
 ```bash
-moon add colmugx/posoco@0.28.4
+moon add colmugx/posoco@0.28.5
 ```
 
 Posoco is the runtime; it ships no model and no provider credentials. Three

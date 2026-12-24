@@ -3,7 +3,7 @@ name = "colmugx/posoco-live-tool-swap"
 version = "0.1.0"
 
 import {
-  "colmugx/posoco@0.28.4",
+  "colmugx/posoco@0.28.5",
   "moonbitlang/async@0.22.5",
 }
 

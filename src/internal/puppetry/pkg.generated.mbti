@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "colmugx/posoco/internal/puppetry"
 
 import {
@@ -271,6 +271,14 @@ pub(all) struct OperationLease {
   acquired_phase : PuppetPhase
   run_id : @kernel.RunId
   turn_id : @kernel.TurnId
+}
+
+pub struct PhaseGate {
+  phase : PuppetPhase
+  lease : OperationLease?
+  active_run_id : @kernel.RunId?
+  active_turn_id : @kernel.TurnId?
+  active_suspension_id : String?
 }
 
 #derive(Eq, @debug.Debug)
